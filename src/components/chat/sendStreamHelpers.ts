@@ -1,4 +1,5 @@
 import type { Message, Attachment } from "../../types/chat";
+import { deepCopyMessage } from "../../utils/deepCopyMessage";
 
 export function buildContinuationContext(messages: Message[], assistantMessageId: string): Message[] {
   const assistantIndex = messages.findIndex((message) => message.id === assistantMessageId);
@@ -15,7 +16,7 @@ export function createMessagePair(
     id: `u-${Date.now()}`,
     role: "user",
     content: text,
-    attachments: attachments && attachments.length > 0 ? attachments : undefined,
+    attachments: attachments && attachments.length > 0 ? deepCopyMessage(attachments) : undefined,
     createdAt: Date.now(),
   };
 

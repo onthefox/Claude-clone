@@ -1,5 +1,6 @@
 import type { Conversation, Message, ToolActivityEvent } from "../../types/chat";
 import { upsertToolActivityEvent } from "../../utils/toolActivity";
+import { deepCopyMessage } from "../../utils/deepCopyMessage";
 
 /**
  * Why a completed stream produced no text. The generic "stream ended" line
@@ -192,7 +193,7 @@ export function createEditUserBranch(
     childrenIds: [newAssistantMsgId],
     role: "user",
     content: newContent,
-    attachments: targetMsg.attachments,
+    attachments: deepCopyMessage(targetMsg.attachments),
     createdAt: Date.now(),
   };
 
@@ -232,5 +233,5 @@ export function createRetryAssistantBranch(
     createdAt: Date.now(),
   };
 
-  return { parentUserMsg, newAssistantMsg, parentUserMsgId };
+  return { parentUserMsg: deepCopyMessage(parentUserMsg), newAssistantMsg, parentUserMsgId };
 }
