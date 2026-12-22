@@ -1,0 +1,2 @@
+# Node/Vite tooling mis-reads .mjs scripts saved with CRLF on Windows.
+*.mjs text eol=lf
