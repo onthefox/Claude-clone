@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude-Clone · Agent Access Matrix &amp; Auth Cheat Sheets</title>
+<style>
+  :root{
+    --bg:#faf9f5; --panel:#f0eee6; --panel2:#f7f5ef; --line:#e0ddd2;
+    --ink:#1f1e1d; --muted:#6e6c66; --accent:#d97757; --accent-ink:#b8542f;
+    --ok:#2e7d32; --warn:#a26a00; --bad:#b3261e; --chip:#eef0e8;
+    --code:#141413; --code-ink:#e8e6df; --code-cmt:#9a988f;
+  }
+  html[data-theme="dark"]{
+    --bg:#1c1b1a; --panel:#232220; --panel2:#262523; --line:#3a3833;
+    --ink:#ece9e2; --muted:#a7a49b; --accent:#e09070; --accent-ink:#e8a17f;
+    --ok:#7dc982; --warn:#e0b45c; --bad:#e57373; --chip:#2b2a27;
+    --code:#111110; --code-ink:#e8e6df; --code-cmt:#8f8d85;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.55 -apple-system,"Segoe UI",Inter,Roboto,sans-serif;}
+  h1,h2,h3,h4{font-family:"Tiempos Headline",Georgia,"Times New Roman",serif;
+    font-weight:600;letter-spacing:-.01em;line-height:1.2;margin:0 0 .5em}
+  h2{font-size:1.7rem;margin-top:2.2rem;padding-top:.6rem;border-top:1px solid var(--line)}
+  h3{font-size:1.18rem;margin-top:1.4rem}
+  a{color:var(--accent-ink);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code,kbd{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+    font-size:.85em;background:var(--panel);border:1px solid var(--line);
+    border-radius:6px;padding:.08em .35em}
+  .layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:2.5rem;
+    max-width:1240px;margin:0 auto;padding:0 1.5rem}
+  nav.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;
+    padding:1.6rem 0 2rem;font-size:.9rem}
+  nav.toc a{display:block;color:var(--muted);padding:.28rem .6rem;border-radius:6px}
+  nav.toc a.on{color:var(--ink);background:var(--panel);font-weight:600}
+  nav.toc .grp{margin-top:.9rem;color:var(--muted);font-size:.72rem;letter-spacing:.08em;
+    text-transform:uppercase;padding:0 .6rem}
+  main{padding:1.6rem 0 5rem;min-width:0}
+  .hero{padding:2.6rem 0 .6rem}
+  .hero h1{font-size:2.35rem;max-width:22ch}
+  .hero p.lede{color:var(--muted);max-width:62ch;font-size:1.06rem}
+  .badges{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+  .badge{background:var(--chip);border:1px solid var(--line);border-radius:999px;
+    padding:.22rem .7rem;font-size:.78rem;color:var(--muted)}
+  .badge.acc{border-color:var(--accent);color:var(--accent-ink)}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    padding:1.1rem 1.3rem;margin:1rem 0}
+  .note{border-left:3px solid var(--accent);background:var(--panel2)}
+  table{border-collapse:collapse;width:100%;margin:.8rem 0;font-size:.9rem}
+  th,td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+  th{background:var(--panel);font-weight:600}
+  tbody tr:hover{background:var(--panel2)}
+  .tblwrap{overflow-x:auto}
+  .chip{display:inline-block;border-radius:999px;padding:.1rem .55rem;font-size:.72rem;
+    font-weight:600;letter-spacing:.02em;white-space:nowrap}
+  .c-off{background:#e3ecdc;color:var(--ok)} .c-com{background:#e8e0f2;color:#6b4fa0}
+  .c-pat{background:#fdf0dd;color:var(--warn)} .c-skip{background:#f6dcd9;color:var(--bad)}
+  html[data-theme="dark"] .c-off{background:#253524;color:var(--ok)}
+  html[data-theme="dark"] .c-com{background:#332a44;color:#c3aef0}
+  html[data-theme="dark"] .c-pat{background:#3a2f1c;color:var(--warn)}
+  html[data-theme="dark"] .c-skip{background:#3c2321;color:var(--bad)}
+  .codebox{position:relative;margin:.8rem 0;border-radius:12px;overflow:hidden;
+    background:var(--code);border:1px solid var(--line)}
+  .codebox pre{margin:0;padding:1rem 1.1rem;overflow-x:auto;
+    font:12.5px/1.6 "JetBrains Mono",ui-monospace,Consolas,monospace;color:var(--code-ink)}
+  .codebox .copy{position:absolute;top:.5rem;right:.5rem;background:#2a2927;color:#cfccc3;
+    border:1px solid #4a4842;border-radius:7px;font-size:.7rem;padding:.25rem .6rem;cursor:pointer}
+  .codebox .copy:hover{background:#3a3835}
+  .codebox .lang{position:absolute;top:.55rem;left:.9rem;color:#8f8d85;font-size:.68rem;
+    letter-spacing:.08em;text-transform:uppercase}
+  details{border:1px solid var(--line);border-radius:12px;background:var(--panel2);
+    margin:.9rem 0;padding:0}
+  details>summary{cursor:pointer;list-style:none;padding:.85rem 1.1rem;font-weight:600;
+    font-family:"Tiempos Headline",Georgia,serif;font-size:1.02rem;display:flex;gap:.6rem;align-items:center}
+  details>summary::before{content:"▸";color:var(--accent);transition:transform .15s}
+  details[open]>summary::before{transform:rotate(90deg)}
+  details .body{padding:0 1.1rem 1rem}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:1rem}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem}
+  .card h4{margin:0 0 .35rem;font-size:1rem}
+  .card .sub{color:var(--muted);font-size:.82rem;margin-bottom:.5rem}
+  .card ul{margin:.2rem 0 0;padding-left:1.1rem;font-size:.85rem;color:var(--muted)}
+  .klist{font-size:.85rem}
+  .klist li{margin:.2rem 0}
+  .toolbar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.9rem 0}
+  .toolbar input[type=text]{flex:1;min-width:220px;background:var(--panel2);color:var(--ink);
+    border:1px solid var(--line);border-radius:10px;padding:.55rem .8rem;font-size:.9rem}
+  .btn{background:var(--accent);color:#fff;border:none;border-radius:10px;
+    padding:.55rem 1rem;font-size:.88rem;font-weight:600;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  .btn:hover{filter:brightness(.96)}
+  .verdict{font-family:ui-monospace,Consolas,monospace;font-weight:700}
+  .v-pass{color:var(--ok)} .v-skip{color:var(--warn)} .v-fail{color:var(--bad)}
+  .probe input[type=password]{background:var(--panel2);color:var(--ink);border:1px solid var(--line);
+    border-radius:10px;padding:.55rem .8rem;font-size:.9rem;width:min(420px,100%)}
+  .probe select{background:var(--panel2);color:var(--ink);border:1px solid var(--line);
+    border-radius:10px;padding:.55rem .7rem;font-size:.9rem}
+  #probeOut{font-size:.86rem;white-space:pre-wrap;font-family:ui-monospace,Consolas,monospace}
+  .theme-btn{position:fixed;top:.9rem;right:1.1rem;z-index:9}
+  footer{border-top:1px solid var(--line);margin-top:3rem;padding:1.4rem 0 3rem;
+    color:var(--muted);font-size:.85rem}
+  .stamp{font-family:"Tiempos Headline",Georgia,serif;font-style:italic}
+  @media (max-width:980px){.layout{grid-template-columns:1fr}nav.toc{position:static;max-height:none}}
+  @media print{nav.toc,.theme-btn,.copy,.btn,.toolbar{display:none!important}
+    details{page-break-inside:avoid}body{background:#fff}}
+</style>
+</head>
+<body>
+<button class="btn ghost theme-btn" id="themeBtn" type="button">◐ Theme</button>
+<div class="layout">
+<nav class="toc" id="toc">
+  <div class="grp">Guide</div>
+  <a href="#howto">How to use</a>
+  <a href="#fleet">Agent fleet</a>
+  <a href="#layers">Layer map</a>
+  <a href="#platforms">15 platforms</a>
+  <a href="#auth">Auth cheat sheets</a>
+  <div class="grp">Coverage</div>
+  <a href="#variations">Variations grid</a>
+  <a href="#docsmap">Official docs map</a>
+  <a href="#surfaces">claude-ai | claude-code | claude-web</a>
+  <a href="#community">Community &amp; vendor intel</a>
+  <a href="#transports">MCP &amp; transports</a>
+  <a href="#security">Security hardening</a>
+  <div class="grp">Debug</div>
+  <a href="#debug">Doctor &amp; errors</a>
+  <a href="#probe">Live probe</a>
+  <div class="grp">Trust</div>
+  <a href="#sources">Sources</a>
+  <a href="#doublecheck">Double-check</a>
+</nav>
+<main>
+<header class="hero" id="top">
+  <h1>Agent Access Matrix &amp; Auth Cheat Sheets</h1>
+  <p class="lede">Every model, agent, endpoint, and access variation for the Anthropic group of the Claude-clone fleet. This page extends the four definitions in <code>.claude/agents/anthropic-*.md</code> and records the researched ways to authenticate each platform. Debug means: the process by which an agent's pinned model access is realized, verified, and reported.</p>
+  <div class="badges">
+    <span class="badge acc">created-by-opus style</span>
+    <span class="badge">research window 2026-12</span>
+    <span class="badge">15 platforms</span>
+    <span class="badge">33 access variations</span>
+    <span class="badge">4 agents · 9 model IDs</span>
+    <span class="badge">3 surfaces mapped</span>
+    <span class="badge">8 official docs pages ground truth</span>
+    <span class="badge acc">community sweep 2026-12-22</span>
+    <span class="badge">PASS / SKIP / FAIL</span>
+  </div>
+</header>
+
+<h2 id="howto">How to use — onboarding checklist</h2>
+<div class="panel klist" id="checklist">
+  <p style="margin-top:0">Check items stay saved in this browser (localStorage). Order matters.</p>
+</div>
+
+<h2 id="fleet">Agent fleet (Anthropic group)</h2>
+<p>Four agents, pinned dateless model IDs, fixed at spawn. The lead spawns and routes; agents do not switch models.</p>
+<div class="grid">
+  <div class="card"><h4>anthropic-opus-55</h4><div class="sub"><code>claude-opus-5-5</code> · effort medium</div>
+    Safety and reporting. Refusal checks, misconduct findings, doctor reports. Tools: Read, Grep, Glob, Bash. Fallback on approval: sonnet → haiku.</div>
+  <div class="card"><h4>anthropic-sonnet-55</h4><div class="sub"><code>claude-sonnet-5-5</code> · effort high</div>
+    Review and routing deputy. Code review, triage, delegation. <code>thinking:{"type":"between_tools"}</code> accepted at low–high, rejected at xhigh/max. Fallback: haiku.</div>
+  <div class="card"><h4>anthropic-haiku-55</h4><div class="sub"><code>claude-haiku-5-5</code> · effort medium</div>
+    Fast lane. Classification, extraction, bulk checks. Batch API halves prices with <code>output-300k-2026-03-24</code>. Tools: Read, Grep, Glob.</div>
+  <div class="card"><h4>anthropic-fable-51</h4><div class="sub"><code>claude-fable-5-1</code> · effort high · active legacy</div>
+    Long-horizon research, writes to <code>docs/agent-fleets/notes/</code>. Retires not sooner than 2027-09-01. Tools: Read, Grep, Glob, Write.</div>
+</div>
+
+<h2 id="layers">Layer map — where an agent gets its model</h2>
+<div class="grid">
+  <div class="card"><h4>Layer A — first-party direct</h4><div class="sub">Claude API, Bedrock ×3, Vertex, Foundry, CPOA</div>
+    Anthropic or the hyperscaler signs the response. Model IDs are the pinned dateless IDs. Credential chains live in the platform cheat sheets.</div>
+  <div class="card"><h4>Layer B — compatible surfaces</h4><div class="sub">OpenAI-compatible layer, OpenRouter</div>
+    Same models through another wire format or an aggregator slug. Bearer keys; watch the <code>OPENAI_API_KEY</code> fallback trap.</div>
+  <div class="card"><h4>Layer C — managed gateways</h4><div class="sub">Vercel AI Gateway, Cloudflare AI Gateway</div>
+    A gateway fronts the provider and adds analytics, caching, rate limits, and spend policies. Auth splits in two: a provider key plus a gateway token.</div>
+  <div class="card"><h4>Layer D — IDE-agent harnesses</h4><div class="sub">GitHub Copilot, Cline, Kilo, Roo</div>
+    The harness owns credential custody (profiles, keychains) and its own guardrails. The doctor treats these as SKIP-unverified until a profile is exported.</div>
+</div>
+
+<h2 id="platforms">Fifteen platforms — model IDs per platform</h2>
+<div class="tblwrap"><table id="platTbl">
+<thead><tr><th>Platform</th><th>Endpoint host</th><th>Opus 5.5</th><th>Sonnet 5.5</th><th>Haiku 5.5</th><th>Fable 5.1</th><th>Layer</th><th>Auth family</th></tr></thead>
+<tbody>
+<tr><td>Claude API (direct)</td><td><code>api.anthropic.com/v1</code></td><td><code>claude-opus-5-5</code></td><td><code>claude-sonnet-5-5</code></td><td><code>claude-haiku-5-5</code></td><td><code>claude-fable-5-1</code></td><td>A</td><td>x-api-key · Bearer · OAuth</td></tr>
+<tr><td>Amazon Bedrock (on-demand / Claude Code)</td><td><code>bedrock-runtime.{region}.amazonaws.com</code></td><td><code>anthropic.claude-opus-5-5</code></td><td><code>anthropic.claude-sonnet-5-5</code></td><td><code>anthropic.claude-haiku-5-5</code></td><td><code>anthropic.claude-fable-5-1</code></td><td>A</td><td>AWS SigV4 · Bedrock API key</td></tr>
+<tr><td>Amazon Bedrock (bedrock-runtime, cross-region inference)</td><td>same host</td><td><code>global.anthropic.claude-opus-5-5</code></td><td><code>global.anthropic.claude-sonnet-5-5</code></td><td><code>global.anthropic.claude-haiku-5-5</code></td><td><code>global.anthropic.claude-fable-5-1</code></td><td>A</td><td>AWS SigV4 · Bedrock API key</td></tr>
+<tr><td>Amazon Bedrock Mantle</td><td><code>bedrock-mantle.{region}.api.aws</code></td><td>no prefix ID</td><td>no prefix ID</td><td>no prefix ID</td><td>no prefix ID</td><td>A</td><td>x-api-key · Bearer · SigV4 (service <code>bedrock-mantle</code>)</td></tr>
+<tr><td>Claude Models on Google Cloud (Agent Platform / Vertex)</td><td><code>aiplatform.{region}.rep.googleapis.com</code></td><td><code>claude-opus-5-5</code></td><td><code>claude-sonnet-5-5</code></td><td><code>claude-haiku-5-5</code></td><td><code>claude-fable-5-1</code></td><td>A</td><td>ADC · SA key · X.509 WIF · gRPC</td></tr>
+<tr><td>Microsoft Foundry</td><td><code>{resource}.services.ai.azure.com/anthropic</code></td><td><code>claude-opus-5-5</code></td><td><code>claude-sonnet-5-5</code></td><td><code>claude-haiku-5-5</code></td><td><code>claude-fable-5-1</code></td><td>A</td><td>API key · Entra ID · Bearer</td></tr>
+<tr><td>Claude Platform on AWS</td><td><code>aws-external-anthropic.{region}.api.aws</code></td><td><code>claude-opus-5-5</code></td><td><code>claude-sonnet-5-5</code></td><td><code>claude-haiku-5-5</code></td><td><code>claude-fable-5-1</code></td><td>A</td><td>x-api-key + workspace · SigV4</td></tr>
+<tr><td>OpenAI-compatible layer (Anthropic)</td><td><code>api.anthropic.com/v1/</code></td><td><code>claude-opus-5-5</code></td><td><code>claude-sonnet-5-5</code></td><td><code>claude-haiku-5-5</code></td><td><code>claude-fable-5-1</code></td><td>B</td><td>Bearer via OpenAI SDK</td></tr>
+<tr><td>OpenRouter</td><td><code>openrouter.ai/api/v1</code></td><td><code>anthropic/claude-opus-5.5</code></td><td><code>anthropic/claude-sonnet-5.5</code></td><td><code>anthropic/claude-haiku-5.5</code></td><td><code>anthropic/claude-fable-5.1</code></td><td>B</td><td>Bearer <code>OPENROUTER_API_KEY</code></td></tr>
+<tr><td>Vercel AI Gateway (AI SDK)</td><td><code>ai-gateway.vercel.sh/v1</code></td><td><code>anthropic/claude-opus-5.5</code></td><td><code>anthropic/claude-sonnet-5.5</code></td><td><code>anthropic/claude-haiku-5.5</code></td><td><code>anthropic/claude-fable-5.1</code></td><td>C</td><td>Gateway key <code>AI_GATEWAY_API_KEY</code> · OIDC WIF</td></tr>
+<tr><td>Cloudflare AI Gateway</td><td><code>gateway.ai.cloudflare.com/v1/{account}/{gateway}/anthropic</code></td><td><code>claude-opus-5-5</code></td><td><code>claude-sonnet-5-5</code></td><td><code>claude-haiku-5-5</code></td><td><code>claude-fable-5-1</code></td><td>C</td><td>Provider <code>x-api-key</code> + <code>cf-aig-authorization</code></td></tr>
+<tr><td>GitHub Copilot (Models retired 2026-07-30)</td><td><code>api.enterprise.githubcopilot.com</code></td><td>Copilot catalog</td><td>Copilot catalog</td><td>Haiku 5.5</td><td>Fable 5.2</td><td>D</td><td>Copilot OAuth <code>gho_</code>/<code>ghu_</code> + editor headers</td></tr>
+<tr><td>Cline (IDE agent)</td><td>provider profiles → direct handler</td><td>Anthropic ID</td><td>Anthropic ID</td><td>Anthropic ID</td><td>Anthropic ID</td><td>D</td><td>Profile keys · Claude Code provider</td></tr>
+<tr><td>Kilo Code (IDE agent)</td><td><code>kilo.json</code> profiles</td><td>Anthropic ID</td><td>Anthropic ID</td><td>Anthropic ID</td><td>Anthropic ID</td><td>D</td><td>Profile keys · npm provider packages</td></tr>
+<tr><td>Roo Code (IDE agent)</td><td>API Configuration Profiles</td><td>Anthropic ID</td><td>Anthropic ID</td><td>Anthropic ID</td><td>Anthropic ID</td><td>D</td><td>SecretStorage keychain · allow-list</td></tr>
+</tbody></table></div>
+<div class="panel note">OpenRouter and Vercel gateway slugs rotate; verify at openrouter.ai/models and vercel.com/ai-gateway before a run. Bedrock Mantle and the Bedrock Anthropic-compatible path reject prefixed IDs with 400 on-demand errors; the bedrock-runtime Converse path requires a regional or global prefix. Claude Platform on AWS is verify-live-only until a workspace key exists. GitHub Models retired on 2026-07-30; the host still answers 200 with the body <code>OK</code>, so status checks lie — only a real SDK call detects the retirement. Copilot access needs a token from an approved OAuth app or it answers 403. Cline, Kilo, and Roo hold keys in profiles and keychains; the doctor treats them as SKIP-unverified until a profile is exported.</div>
+
+<h2 id="auth">Auth cheat sheets per platform</h2>
+<p>Each block lists the credential chain, the exact environment variables, and a runnable REST probe. The probe mirrors <code>server/lib/providers/connectionTest.ts</code>: 8 max tokens, prompt <code>Reply with exactly OK.</code></p>
+
+<details open id="auth-direct"><summary>Claude API — direct Messages endpoint</summary><div class="body">
+<p><strong>Credentials:</strong> <code>x-api-key</code> header (<code>ANTHROPIC_API_KEY</code>) or <code>Authorization: Bearer</code> (<code>ANTHROPIC_AUTH_TOKEN</code>). A long-lived OAuth token from <code>claude setup-token</code> works as <code>ANTHROPIC_AUTH_TOKEN</code>. A settings <code>apiKeyHelper</code> script can mint rotating keys. <code>ANTHROPIC_CUSTOM_HEADERS</code> injects extra headers. Browser calls need <code>anthropic-dangerous-direct-browser-access: true</code>.</p>
+<div class="codebox"><span class="lang">bash</span><button class="copy" type="button">Copy</button><pre><code># env
+export ANTHROPIC_API_KEY="sk-ant-..."            # x-api-key
+# or: export ANTHROPIC_AUTH_TOKEN="sk-ant-oat01-..."   # Bearer (incl. `claude setup-token` value)
+
+# probe — PASS = HTTP 200 + type:"text" block + usage &gt; 0
+curl -sS https://api.anthropic.com/v1/messages \
+  -H "x-api-key: $ANTHROPIC_API_KEY" \
+  -H "anthropic-version: 2023-06-01" \
+  -H "content-type: application/json" \
+  -d '{"model":"claude-opus-5-5","max_tokens":8,
+       "messages":[{"role":"user","content":"Reply with exactly OK."}]}'
+
+# auth check without generation: GET /v1/models/{model_id} returns capability metadata
+curl -sS https://api.anthropic.com/v1/models/claude-opus-5-5 -H "x-api-key: $ANTHROPIC_API_KEY"</code></pre></div>
+<div class="codebox"><span class="lang">ts (node:crypto-free)</span><button class="copy" type="button">Copy</button><pre><code>import Anthropic from "@anthropic-ai/sdk";
+const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY }); // or authToken:
+const msg = await client.messages.create({
+  model: "claude-opus-5-5", max_tokens: 8,
+  messages: [{ role: "user", content: "Reply with exactly OK." }],
+});</code></pre></div>
+<p class="klist">Env vars: <code>ANTHROPIC_API_KEY</code>, <code>ANTHROPIC_AUTH_TOKEN</code>, <code>ANTHROPIC_BASE_URL</code> (gateway override), <code>ANTHROPIC_CUSTOM_HEADERS</code>.</p>
+</div></details>
+
+<details id="auth-bedrock"><summary>Amazon Bedrock — SigV4 (IAM credential chain)</summary><div class="body">
+<p><strong>Credentials:</strong> the default AWS chain — env keys, <code>AWS_PROFILE</code> SSO, instance roles. Claude Code runs <code>awsAuthRefresh</code> (STS <code>GetCallerIdentity</code> check first) and <code>awsCredentialExport</code> settings. Cache off: <code>CLAUDE_CODE_SKIP_AWS_CRED_CACHE=1</code>; chain timeout: <code>CLAUDE_CODE_AWS_CHAIN_RESOLVE_TIMEOUT_MS</code>. The body must carry <code>"anthropic_version":"bedrock-2023-05-31"</code>. IAM needs <code>bedrock:InvokeModel</code>, <code>bedrock:InvokeModelWithResponseStream</code>, and <code>bedrock:ListInferenceProfiles</code> on <code>inference-profile/*</code>.</p>
+<div class="codebox"><span class="lang">bash</span><button class="copy" type="button">Copy</button><pre><code>export AWS_ACCESS_KEY_ID=... AWS_SECRET_ACCESS_KEY=... AWS_SESSION_TOKEN=... AWS_REGION=us-east-1
+export CLAUDE_CODE_USE_BEDROCK=1
+
+# SigV4 in one line (no SDK): curl signs with the AWS chain
+curl -sS "https://bedrock-runtime.${AWS_REGION}.amazonaws.com/model/global.anthropic.claude-opus-5-5/invoke" \
+  --aws-sigv4 "aws:amz:${AWS_REGION}:bedrock" \
+  -H "content-type: application/json" -d '{
+    "anthropic_version":"bedrock-2023-05-31","max_tokens":8,
+    "messages":[{"role":"user","content":"Reply with exactly OK."}] }'
+# temporary creds travel as X-Amz-Security-Token automatically via --aws-sigv4</code></pre></div>
+<div class="codebox"><span class="lang">py</span><button class="copy" type="button">Copy</button><pre><code>import boto3, json
+c = boto3.client("bedrock-runtime", region_name="us-east-1")   # default chain
+r = c.invoke_model(
+    modelId="global.anthropic.claude-opus-5-5",
+    body=json.dumps({"anthropic_version":"bedrock-2023-05-31","max_tokens":8,
+                     "messages":[{"role":"user","content":"Reply with exactly OK."}]}))
+print(json.load(r["body"]))</code></pre></div>
+<p class="klist">Env vars: <code>CLAUDE_CODE_USE_BEDROCK=1</code>, <code>AWS_ACCESS_KEY_ID</code>+<code>AWS_SECRET_ACCESS_KEY</code>(+<code>AWS_SESSION_TOKEN</code>), <code>AWS_REGION</code>, <code>AWS_PROFILE</code>, <code>ANTHROPIC_BEDROCK_BASE_URL</code> (proxy mode), <code>ANTHROPIC_BEDROCK_REGION_PREFIX</code> (Korean apac pitfall → <code>global</code>).</p>
+</div></details>
+
+<details id="auth-bedrockkey"><summary>Amazon Bedrock — Bedrock API key (Bearer)</summary><div class="body">
+<p><strong>Credentials:</strong> <code>AWS_BEARER_TOKEN_BEDROCK</code>, short-term (≤ 12 h) and preferred; long-term keys for exploration only. The Anthropic-compatible path <code>/anthropic/v1/messages</code> accepts the key as <code>x-api-key</code>; a scoped IAM policy (<code>bedrock:InvokeModel</code>) or <code>AmazonBedrockFullAccess</code> covers it.</p>
+<div class="codebox"><span class="lang">bash</span><button class="copy" type="button">Copy</button><pre><code>export AWS_BEARER_TOKEN_BEDROCK="ABSK..."   # ≤ 12 h
+curl -sS "https://bedrock-runtime.us-east-1.amazonaws.com/anthropic/v1/messages" \
+  -H "Authorization: Bearer $AWS_BEARER_TOKEN_BEDROCK" \
+  -H "content-type: application/json" -d '{
+    "anthropic_version":"bedrock-2023-05-31","max_tokens":8,
+    "messages":[{"role":"user","content":"Reply with exactly OK."}] }'</code></pre></div>
+</div></details>
+
+<details id="auth-mantle"><summary>Amazon Bedrock Mantle</summary><div class="body">
+<p><strong>Credentials:</strong> <code>x-api-key</code> or <code>Authorization: Bearer</code> on <code>https://bedrock-mantle.{region}.api.aws/anthropic/v1/messages</code>, or SigV4 with service <code>bedrock-mantle</code>. Header <code>anthropic-version: 2023-06-01</code>. Model IDs carry no regional prefix — a prefixed ID returns 400 on-demand errors. SDKs: <code>AnthropicBedrockMantle</code> (TS), <code>aws_bedrock_token_generator.provide_token(region=...)</code> (Py).</p>
+<div class="codebox"><span class="lang">ts</span><button class="copy" type="button">Copy</button><pre><code>import { AnthropicBedrockMantle } from "@anthropic-ai/bedrock-sdk";
+const client = new AnthropicBedrockMantle({ region: "us-east-1" });  // SigV4 via chain
+const msg = await client.messages.create({
+  model: "claude-opus-5-5", max_tokens: 8,
+  messages: [{ role: "user", content: "Reply with exactly OK." }],
+});</code></pre></div>
+</div></details>
+
+<details id="auth-vertex"><summary>Claude Models on Google Cloud — ADC / service account / WIF</summary><div class="body">
+<p><strong>Credentials:</strong> the Application Default Credentials chain — <code>gcloud auth application-default login</code>, a service-account JSON file (<code>GOOGLE_APPLICATION_CREDENTIALS</code>), or an X.509 Workload Identity Federation config file. Claude Code: <code>/setup-vertex</code> wizard, <code>gcpAuthRefresh</code> (5 s check, 3 min timeout), per-model region overrides. The project used for requests is <code>ANTHROPIC_VERTEX_PROJECT_ID</code>, even when a different credentials file is present. Prompt caching is automatic; gRPC transports ride the Google SDK stack.</p>
+<div class="codebox"><span class="lang">bash</span><button class="copy" type="button">Copy</button><pre><code>gcloud auth application-default login            # ADC path 1
+# path 2: export GOOGLE_APPLICATION_CREDENTIALS=/path/sa.json
+export CLAUDE_CODE_USE_VERTEX=1
+export ANTHROPIC_VERTEX_PROJECT_ID=my-project
+export CLOUD_ML_REGION=us-east5                   # global | us | eu | specific
+# per-model: export VERTEX_REGION_CLAUDE_OPUS_5_5=us-east5
+
+curl -sS "https://aiplatform.${CLOUD_ML_REGION}.rep.googleapis.com/v1/projects/${ANTHROPIC_VERTEX_PROJECT_ID}/locations/${CLOUD_ML_REGION}/publishers/anthropic/models/claude-opus-5-5:rawPredict" \
+  -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+  -H "content-type: application/json" -d '{
+    "anthropic_version":"vertex-2023-10-16","max_tokens":8,
+    "messages":[{"role":"user","content":"Reply with exactly OK."}] }'</code></pre></div>
+<div class="codebox"><span class="lang">py</span><button class="copy" type="button">Copy</button><pre><code>from anthropic import AnthropicVertex
+client = AnthropicVertex(project_id="my-project", region="us-east5")  # ADC chain
+msg = client.messages.create(model="claude-opus-5-5", max_tokens=8,
+  messages=[{"role":"user","content":"Reply with exactly OK."}])</code></pre></div>
+<p class="klist">Env vars: <code>CLAUDE_CODE_USE_VERTEX=1</code>, <code>ANTHROPIC_VERTEX_PROJECT_ID</code>, <code>CLOUD_ML_REGION</code>, <code>VERTEX_REGION_CLAUDE_*</code>, <code>GOOGLE_APPLICATION_CREDENTIALS</code>, <code>ANTHROPIC_VERTEX_BASE_URL</code>.</p>
+</div></details>
+
+<details id="auth-foundry"><summary>Microsoft Foundry — API key / Entra ID / Bearer</summary><div class="body">
+<p><strong>Credentials, by precedence:</strong> (1) <code>ANTHROPIC_FOUNDRY_AUTH_TOKEN</code> (Bearer, highest), (2) <code>ANTHROPIC_FOUNDRY_API_KEY</code>, (3) the Azure SDK default chain — <code>az login</code>, roles <code>Foundry User</code> or <code>Cognitive Services User</code>. Point at the resource by name or full URL. Deployment names act as model IDs; map them with the <code>modelOverrides</code> setting. No setup wizard exists.</p>
+<div class="codebox"><span class="lang">bash</span><button class="copy" type="button">Copy</button><pre><code>export CLAUDE_CODE_USE_FOUNDRY=1
+export ANTHROPIC_FOUNDRY_RESOURCE=my-resource          # or the full base URL below
+# export ANTHROPIC_FOUNDRY_BASE_URL=https://my-resource.services.ai.azure.com/anthropic
+# export ANTHROPIC_FOUNDRY_API_KEY=...      or  ANTHROPIC_FOUNDRY_AUTH_TOKEN=...   (Bearer)
+
+curl -sS "https://my-resource.services.ai.azure.com/anthropic/v1/messages" \
+  -H "Authorization: Bearer $ANTHROPIC_FOUNDRY_AUTH_TOKEN" \
+  -H "anthropic-version: 2023-06-01" -H "content-type: application/json" -d '{
+    "model":"claude-opus-5-5","max_tokens":8,
+    "messages":[{"role":"user","content":"Reply with exactly OK."}] }'</code></pre></div>
+</div></details>
+
+<details id="auth-cpoa"><summary>Claude Platform on AWS — workspace key</summary><div class="body">
+<p><strong>Credentials:</strong> <code>ANTHROPIC_AWS_API_KEY</code> sent as <code>x-api-key</code> (it beats SigV4 when set) plus the required workspace header <code>anthropic-workspace-id</code> from <code>ANTHROPIC_AWS_WORKSPACE_ID</code>. Alternatively standard AWS SigV4 creds. Default host <code>https://aws-external-anthropic.{region}.api.aws</code>. Doctor policy: SKIP-unverified until a live workspace key exists; wire tests cover header shape only.</p>
+<div class="codebox"><span class="lang">bash</span><button class="copy" type="button">Copy</button><pre><code>export ANTHROPIC_AWS_API_KEY=...
+export ANTHROPIC_AWS_WORKSPACE_ID=ws_...
+export ANTHROPIC_AWS_BASE_URL=https://aws-external-anthropic.us-east-1.api.aws
+
+curl -sS "${ANTHROPIC_AWS_BASE_URL}/v1/messages" \
+  -H "x-api-key: $ANTHROPIC_AWS_API_KEY" \
+  -H "anthropic-workspace-id: $ANTHROPIC_AWS_WORKSPACE_ID" \
+  -H "anthropic-version: 2023-06-01" -H "content-type: application/json" -d '{
+    "model":"claude-opus-5-5","max_tokens":8,
+    "messages":[{"role":"user","content":"Reply with exactly OK."}] }'</code></pre></div>
+</div></details>
+
+<details id="auth-openai"><summary>OpenAI-compatible — Anthropic <code>/v1/</code> layer &amp; OpenRouter</summary><div class="body">
+<p><strong>Anthropic's own layer:</strong> point any OpenAI SDK at <code>https://api.anthropic.com/v1/</code> with <code>ANTHROPIC_API_KEY</code> as the Bearer key; <code>chat.completions</code> only. Limits: no Responses API, <code>response_format</code> accepts strict <code>json_schema</code> only, <code>temperature &lt; 1</code> is a 400 on 4.7+ models, system messages are hoisted, no prompt caching. Personal/service keys scoped to an org need <code>anthropic-workspace-id</code>.</p>
+<div class="codebox"><span class="lang">ts</span><button class="copy" type="button">Copy</button><pre><code>import OpenAI from "openai";
+const client = new OpenAI({
+  baseURL: "https://api.anthropic.com/v1/",
+  apiKey: process.env.ANTHROPIC_API_KEY,     // Developer API key, used as Bearer
+});
+const r = await client.chat.completions.create({
+  model: "claude-opus-5-5",
+  messages: [{ role: "user", content: "Reply with exactly OK." }],
+});</code></pre></div>
+<p><strong>OpenRouter:</strong> <code>OPENROUTER_API_KEY</code> as Bearer. Two surfaces: OpenAI <code>/api/v1/chat/completions</code> and the Anthropic-format <code>/api/v1/messages</code> (keeps thinking blocks, cache_control, deferred_tools). Watch the <code>OPENAI_API_KEY</code> fallback trap in OpenAI SDKs — validate <code>OPENROUTER_API_KEY</code> first. No <code>count_tokens</code> (404 → estimate locally). Model slugs <code>anthropic/claude-*</code>; community relays also honor <code>x-api-key</code>.</p>
+<div class="codebox"><span class="lang">bash</span><button class="copy" type="button">Copy</button><pre><code>export OPENROUTER_API_KEY="sk-or-v1-..."
+curl -sS https://openrouter.ai/api/v1/messages \
+  -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+  -H "content-type: application/json" -d '{
+    "model":"anthropic/claude-sonnet-5.5","max_tokens":8,
+    "messages":[{"role":"user","content":"Reply with exactly OK."}] }'</code></pre></div>
+</div></details>
+
+<details id="auth-vercel"><summary>Vercel — AI SDK <code>createAnthropic</code> + AI Gateway</summary><div class="body">
+<p><strong>Credentials:</strong> <code>createAnthropic({ baseURL, apiKey, authToken, headers, fetch })</code>. <code>apiKey</code> rides <code>x-api-key</code> (env <code>ANTHROPIC_API_KEY</code>); <code>authToken</code> rides <code>Authorization: Bearer</code> (env <code>ANTHROPIC_AUTH_TOKEN</code>); both at once throws. AI Gateway mode: a plain string <code>anthropic/claude-sonnet-5.5</code> resolves through <code>AI_GATEWAY_API_KEY</code>. Vercel deployments mint OIDC tokens for WIF — feed them through an <code>authToken</code> callback (helpers <code>TokenCache</code>, <code>oidcFederationProvider</code>, <code>identityTokenFromFile</code> in SDK 0.129.0+; header <code>anthropic-beta: oauth-2025-04-20</code>).</p>
+<p><strong>Traps:</strong> a catalog-style plain string resolves through <code>globalThis.AI_SDK_DEFAULT_PROVIDER</code> → the Vercel gateway, never a custom provider — pass an explicit provider instance. <code>ANTHROPIC_BASE_URL</code> conventions differed (official SDK: bare host + <code>/v1/messages</code>; <code>@ai-sdk/anthropic</code>: <code>/v1</code>-suffixed URL), which 404'd; AI SDK 7 <code>normalizeBaseURL</code> appends <code>/v1</code> to bare hosts. The gateway's 429 carries no <code>Retry-After</code>, so the fleet owns its backoff. <code>maxRetries</code> defaults to 2 — set it deliberately. providerOptions: <code>thinking:{type:"adaptive"}</code>, <code>effort</code> low–max, <code>cacheControl</code> ephemeral.</p>
+<div class="codebox"><span class="lang">ts</span><button class="copy" type="button">Copy</button><pre><code>import { createAnthropic } from "@ai-sdk/anthropic";
+const anthropic = createAnthropic({
+  baseURL: process.env.ANTHROPIC_BASE_URL,   // bare host normalized (+ /v1) in AI SDK 7
+  apiKey: process.env.ANTHROPIC_API_KEY,     // x-api-key — never also set authToken
+});
+// gateway mode: a plain model string resolves via AI_GATEWAY_API_KEY
+const model = "anthropic/claude-opus-5.5";</code></pre></div>
+<p class="klist">Env vars: <code>AI_GATEWAY_API_KEY</code>, <code>ANTHROPIC_API_KEY</code>, <code>ANTHROPIC_AUTH_TOKEN</code>, <code>ANTHROPIC_BASE_URL</code>.</p>
+</div></details>
+
+<details id="auth-cloudflare"><summary>Cloudflare — AI Gateway (BYOK, caching, budgets)</summary><div class="body">
+<p><strong>Credentials, split in two:</strong> the provider key rides <code>x-api-key</code> (Bearer is not accepted as the provider credential on the Anthropic route); the gateway token rides <code>cf-aig-authorization: Bearer $CF_AIG_TOKEN</code>. BYOK keys live in the Secrets Store; Unified Billing answers error 2044 when required credentials are missing.</p>
+<div class="codebox"><span class="lang">bash</span><button class="copy" type="button">Copy</button><pre><code>export CF_AIG_TOKEN=...   # gateway token
+curl -sS "https://gateway.ai.cloudflare.com/v1/${CF_ACCOUNT_ID}/${CF_GATEWAY_ID}/anthropic/v1/messages" \
+  -H "x-api-key: $ANTHROPIC_API_KEY" \
+  -H "cf-aig-authorization: Bearer $CF_AIG_TOKEN" \
+  -H "anthropic-version: 2023-06-01" -H "content-type: application/json" -d '{
+    "model":"claude-opus-5-5","max_tokens":8,
+    "messages":[{"role":"user","content":"Reply with exactly OK."}] }'</code></pre></div>
+<p><strong>Claude Code wiring:</strong> <code>ANTHROPIC_BASE_URL</code> at the gateway + <code>ANTHROPIC_API_KEY</code> = the gateway token + <code>ANTHROPIC_CUSTOM_HEADERS="cf-aig-authorization: Bearer &lt;token&gt;"</code>. Bedrock: <code>CLAUDE_CODE_USE_BEDROCK=1</code> + <code>ANTHROPIC_BEDROCK_BASE_URL=…/aws-bedrock/bedrock-runtime/&lt;region&gt;/</code> + <code>CLAUDE_CODE_SKIP_BEDROCK_AUTH=1</code>. Vertex: <code>CLAUDE_CODE_USE_VERTEX=1</code> + <code>ANTHROPIC_VERTEX_BASE_URL=…/google-vertex-ai/v1</code> + <code>CLAUDE_CODE_SKIP_VERTEX_AUTH=1</code>.</p>
+<p><strong>Surfaces and controls:</strong> Universal <code>POST /ai/run</code>; schema routes <code>/ai/v1/chat/completions</code>, <code>/ai/v1/responses</code>, <code>/ai/v1/messages</code> (Anthropic schema; routes Anthropic, Bedrock, Vertex — not Workers AI <code>@cf/</code>); a Cloudflare API token rides <code>Authorization: Bearer</code> there; model naming <code>author/model</code>. Controls: response caching (<code>cf-aig-cache-ttl</code>), prompt-caching conversion (ttl 30 m → 5 min, 12 h → 1 h, breakpoints), sliding/fixed-window rate limiting, Spend and Model Access Policies (identity-based, hourly–monthly budgets with alerts), Guardrails, DLP, session affinity via <code>cf-aig-session-id</code>, dynamic routes with fallbacks.</p>
+</div></details>
+
+<details id="auth-github"><summary>GitHub — Models retired; the Copilot path</summary><div class="body">
+<p><strong>GitHub Models is retired (2026-07-30).</strong> Playground, catalog, inference API, and BYOK are all offline. <code>models.github.ai</code> still answers HTTP 200 with the body <code>OK</code> (text/plain) — status-only monitoring calls it healthy while every SDK call dies with a JSON parse error instead of an API error. Fleet lesson: probe with a real SDK call, never with a status check. The legacy shape (<code>https://models.github.ai/inference/chat/completions</code>, fine-grained PAT with <code>models:read</code>, <code>publisher/model_name</code>) is dead.</p>
+<p><strong>The only Claude path now — Copilot:</strong> <code>https://api.enterprise.githubcopilot.com/chat/completions</code>, an OpenAI-compatible surface, needs Copilot Business/Enterprise. Send the raw OAuth token (<code>gho_</code>/<code>ghu_</code>/<code>ghp_</code>) as Bearer plus editor-identification headers; a token from an unapproved OAuth app gets 403. Token resolution chain: <code>COPILOT_GITHUB_TOKEN</code> → <code>GH_TOKEN</code> → Copilot CLI keychain → <code>~/.config/github-copilot/hosts.json</code> → <code>gh auth token</code> → <code>GITHUB_TOKEN</code>.</p>
+<div class="codebox"><span class="lang">bash</span><button class="copy" type="button">Copy</button><pre><code>export COPILOT_GITHUB_TOKEN="gho_..."   # from an approved Copilot OAuth app
+curl -sS https://api.enterprise.githubcopilot.com/chat/completions \
+  -H "Authorization: Bearer $COPILOT_GITHUB_TOKEN" \
+  -H "editor-version: vscode/1.96.0" -H "copilot-integration-id: vscode-chat" \
+  -H "content-type: application/json" -d '{
+    "model":"claude-sonnet-5.5","max_tokens":8,
+    "messages":[{"role":"user","content":"Reply with exactly OK."}] }'</code></pre></div>
+<p><strong>Dates:</strong> 2026-12-14 — Copilot deprecates Claude Fable 5 → Fable 5.2 and Haiku 4.5 → Haiku 5.5; 2026-12-18 — Kimi K3. Migration lanes: application calls → Microsoft Foundry; Actions <code>actions/ai-inference</code> v3 → Copilot CLI with the <code>copilot-requests: write</code> permission.</p>
+</div></details>
+
+<details id="auth-cline"><summary>Cline — provider profiles and <code>@cline/llms</code></summary><div class="body">
+<p><strong>Profiles:</strong> the Anthropic handler takes <code>apiKey</code>, <code>anthropicBaseUrl</code>, <code>apiModelId</code>. A separate Claude Code provider runs on the subscription through the Claude CLI path. Plan/act dual mode pins two model IDs (<code>planModeApiModelId</code>, <code>actModeApiModelId</code>) — the doctor must check both. The OpenAI-compatible provider takes Base URL + key + model + custom headers (PR #1136) and an Azure identity option.</p>
+<p><strong>SDK (<code>@cline/llms</code>) <code>ProviderConfig</code>:</strong> <code>AuthConfig</code> (apiKey/accessToken), <code>EndpointConfig</code> (baseUrl/headers/timeoutMs/fetch), <code>ReasoningConfig</code> (reasoningEffort, thinkingBudgetTokens), <code>RegionConfig</code> (useCrossRegionInference/useGlobalInference), <code>AwsConfig</code> (authentication iam|api-key, awsBedrockApiKey, endpoint, customModelBaseId), <code>GcpConfig</code> (projectId/region). <code>routingProviderId</code> lets a custom provider reuse a built-in handler's behavior.</p>
+</div></details>
+
+<details id="auth-kilo"><summary>Kilo Code — <code>kilo.json</code> profiles and guardrails</summary><div class="body">
+<p><strong>Profiles</strong> live in <code>kilo.json</code> / <code>~/.config/kilo/kilo.json</code> with zod schemas: anthropic (<code>apiKey</code>, <code>anthropicBaseUrl</code>, <code>anthropicUseAuthToken</code>, <code>anthropicBeta1MContext</code>), openRouter (<code>openRouterBaseUrl</code>, <code>openRouterSpecificProvider</code>, sort <code>price|throughput|latency</code>, <code>openRouterZdr</code>, <code>openRouterProviderDataCollection</code>), bedrock (<code>awsAccessKey/SecretKey/SessionToken/Region</code>, cross-region/global inference, <code>awsUsePromptCache</code>, <code>awsApiKey</code>/<code>awsUseApiKey</code>, <code>awsCustomArn</code>, <code>awsBedrockEndpoint</code>, service tier <code>STANDARD|FLEX|PRIORITY</code>, 1M-context beta), vertex (<code>vertexKeyFile</code>, <code>vertexJsonCredentials</code>, <code>vertexProjectId</code>, <code>vertexRegion</code>).</p>
+<p><strong>Custom providers:</strong> an npm protocol package (<code>@ai-sdk/openai-compatible</code>, <code>@ai-sdk/openai</code>, <code>@ai-sdk/anthropic</code>) plus <code>models.{id}</code> with <code>name</code>/<code>limit{context,output}</code>, <code>options.baseURL</code>, <code>options.apiKey</code>, and an <code>env</code> array for env-var key loading; full endpoint URLs work as Base URL. The OpenRouter routing block <code>models.{modelId}.options.provider</code> is forwarded unvalidated — a misspelled field dies silently.</p>
+<p><strong>Quotas and guardrails:</strong> free models 50 req/day and 20/min; $10 credits lift to 1000/day. Guardrail settings: <code>rateLimitSeconds</code> (default 0 = off), <code>rateLimitAfter</code>, <code>consecutiveMistakeLimit</code> (default 3). <code>disabled_providers</code>/<code>enabled_providers</code> gate providers; failure reasons surface (credentials rejected/401, not signed in, network).</p>
+</div></details>
+
+<details id="auth-roo"><summary>Roo Code — API Configuration Profiles</summary><div class="body">
+<p><strong>Profiles:</strong> <code>ProviderSettingsManager</code> holds <code>currentApiConfigName</code>, <code>apiConfigs</code>, and <code>modeApiConfigs</code> (mode → profile binding). A per-profile rate limit sets the seconds between requests (default 0). A task sticks to its profile; orchestrator subtasks inherit the parent profile. Keys live in VS Code SecretStorage / the OS keychain; Settings Export warns that exported files are plaintext.</p>
+<p><strong>Tiers:</strong> Tier 1 direct (Anthropic, OpenAI, Gemini, Mistral, DeepSeek); Tier 2 cloud (Vertex: JSON creds → key-file path → ADC; Bedrock: access key/profile, cross-region, VPC endpoint, reasoning budget); Tier 3 aggregators (Roo Router keyless, OpenRouter).</p>
+<p><strong>Validation:</strong> <code>validateApiConfiguration</code> checks required fields per provider; <code>organizationAllowList</code> enforces a policy allow-list; model IDs are validated against the live catalog and deprecated IDs auto-migrate in <code>initialize()</code>.</p>
+</div></details>
+
+<details id="auth-gateway"><summary>Gateways, relays, MCP transports, x402, tunnels</summary><div class="body">
+<p><strong>LLM gateway mode (official):</strong> any Anthropic-protocol gateway via <code>ANTHROPIC_BASE_URL</code> + <code>ANTHROPIC_AUTH_TOKEN</code> (or <code>ANTHROPIC_API_KEY</code>); restrict to the gateway with <code>allowedProviders:["customEndpoint"]</code>. Community stack: LiteLLM (<code>litellm --model anthropic/claude-...</code> → OpenAI <code>:4000/v1</code>), one-api, claude-code-router, ccwb (multi-account Bedrock), headroom (re-signs SigV4 after proxy mutation; set <code>ANTHROPIC_BEDROCK_BASE_URL</code>, not <code>ANTHROPIC_BASE_URL</code>, in Bedrock mode). Anthropic-passthrough relays (Moonshot/DeepSeek/Z.AI pattern) expose <code>/anthropic</code> paths with Bearer keys.</p>
+<div class="codebox"><span class="lang">bash</span><button class="copy" type="button">Copy</button><pre><code>export ANTHROPIC_BASE_URL="http://127.0.0.1:4000"   # LiteLLM example
+export ANTHROPIC_AUTH_TOKEN="sk-internal-gateway-key"</code></pre></div>
+<p><strong>MCP transports (agent-side access):</strong> <code>http</code> (streamable-http, recommended) with a static <code>Authorization</code> header, <code>headersHelper</code> for dynamic tokens; <code>sse</code> deprecated; <code>stdio</code> with <code>claude mcp add --env K=V --transport stdio name -- cmd</code>; <code>ws</code> JSON-only with header auth; <code>type:"sdk"</code> registerable only by SDK hosts. Config in <code>.mcp.json</code> (project scope) or <code>claude mcp add-json</code>. A Messages request can attach MCP servers directly via the <code>mcp_servers</code> parameter — this is the semantic-special access lane: a wrapper server (weather-server style) returns model output as a tool payload.</p>
+<div class="codebox"><span class="lang">json — .mcp.json</span><button class="copy" type="button">Copy</button><pre><code>{
+  "mcpServers": {
+    "fleet-relay": {
+      "type": "http",
+      "url": "http://127.0.0.1:8787/mcp",
+      "headers": { "Authorization": "Bearer ${FLEET_RELAY_TOKEN}" }
+    }
+  }
+}</code></pre></div>
+<p><strong>x402 (pay-per-request, no key):</strong> the gateway answers <code>402 Payment Required</code> with a <code>PAYMENT-REQUIRED</code> challenge; the client signs an EIP-3009/Permit2 USDC authorization on Base (<code>eip155:8453</code>) and retries with <code>PAYMENT-SIGNATURE</code>; settlement returns in <code>PAYMENT-RESPONSE</code>. Clients: <code>@x402/fetch</code> <code>wrapFetchWithPayment</code>, CDP SDK wallets. Claude models are sold per request by x402 LLM gateways (LibertAI, SingIt, OpenCheap) in Messages and Responses formats.</p>
+<div class="codebox"><span class="lang">ts — x402</span><button class="copy" type="button">Copy</button><pre><code>import { wrapFetchWithPayment } from "@x402/fetch";
+import { ExactEvmScheme } from "@x402/evm";
+import { privateKeyToAccount } from "viem/accounts";
+const wallet = privateKeyToAccount(process.env.AGENT_PRIVATE_KEY); // USDC on Base
+const pay = wrapFetchWithPayment(fetch, { schemes: [{ network: "eip155:8453",
+  client: new ExactEvmScheme(wallet) }] });
+const res = await pay("https://api.libertai.io/v1/chat/completions", {
+  method: "POST", headers: { "content-type": "application/json" },
+  body: JSON.stringify({ model: "claude-sonnet-5-5", max_tokens: 400,
+    messages: [{ role: "user", content: "Reply with exactly OK." }] }),
+});</code></pre></div>
+<p><strong>Tunnel &amp; proxy patterns (planned for this fleet):</strong> a Hono micro-proxy injects the key server-side and forwards <code>/v1/messages</code>; an <code>ssh2</code> tunnel with an <code>ed25519</code> key reaches a private gateway; self-hosted relays sign EdDSA/PS JWTs. These are implementable without touching Express 5.</p>
+</div></details>
+
+<h2 id="variations">Variations coverage grid</h2>
+<div class="toolbar"><input type="text" id="varFilter" placeholder="Filter variations (e.g. jwt, sdk, x402…)" aria-label="Filter variations"></div>
+<div class="tblwrap"><table id="varTbl">
+<thead><tr><th>Variation</th><th>Where it applies</th><th>Solution (researched)</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td><code>anthropic-compatible</code></td><td>All 15 platforms</td><td>Native Messages API; success contract per agent definition</td><td><span class="chip c-off">OFFICIAL</span></td></tr>
+<tr><td><code>openai-compatible</code></td><td>Anthropic <code>/v1/</code>, OpenRouter, LiteLLM, one-api, x402 LLM gateways</td><td><code>chat.completions</code> with base-URL swap; Bearer keys; OpenRouter keeps Anthropic <code>/v1/messages</code> too</td><td><span class="chip c-off">OFFICIAL</span></td></tr>
+<tr><td><code>x-api-key-compatible</code></td><td>Direct API, Bedrock API-key path, Mantle, CPOA</td><td><code>x-api-key</code> header; OpenRouter accepts it via community relays</td><td><span class="chip c-off">OFFICIAL</span> <span class="chip c-com">COMMUNITY</span></td></tr>
+<tr><td><code>Semantic specials</code></td><td>Indirect model access</td><td>MCP-mediated access (<code>mcp_servers</code>, wrapper-server tool payloads), <code>GET /v1/models/{id}</code> auth probe without generation, <code>headersHelper</code> dynamic tokens, plugin command entry, relay via chat surfaces</td><td><span class="chip c-off">OFFICIAL</span> <span class="chip c-pat">PATTERN</span></td></tr>
+<tr><td><code>iam</code></td><td>Bedrock, Vertex, Foundry</td><td>AWS IAM policy actions (<code>bedrock:InvokeModel…</code>, <code>ListInferenceProfiles</code>); GCP IAM via ADC; Azure RBAC roles</td><td><span class="chip c-off">OFFICIAL</span></td></tr>
+<tr><td><code>jwt</code></td><td>Foundry, GCP, AWS federation</td><td>Entra ID tokens; GCP service-account JWT RS256 self-signed with <code>node:crypto</code>; AWS STS <code>AssumeRoleWithWebIdentity</code> (OIDC)</td><td><span class="chip c-off">OFFICIAL</span></td></tr>
+<tr><td><code>rest</code></td><td>Every platform</td><td>curl probes above; SigV4 via <code>curl --aws-sigv4</code> without SDKs</td><td><span class="chip c-off">OFFICIAL</span></td></tr>
+<tr><td><code>json</code></td><td>Config surfaces</td><td>Request bodies, <code>.mcp.json</code>, <code>settings.json</code> (<code>env</code>, <code>awsAuthRefresh</code>, <code>modelOverrides</code>)</td><td><span class="chip c-off">OFFICIAL</span></td></tr>
+<tr><td><code>yaml</code></td><td>Gateway stacks</td><td>gateway.yaml provider blocks (Oceans-style), ccwb compose configs, CI matrices</td><td><span class="chip c-com">COMMUNITY</span></td></tr>
+<tr><td><code>other auth-tokens</code></td><td>All token surfaces</td><td><code>ANTHROPIC_AUTH_TOKEN</code> (Bearer), <code>AWS_BEARER_TOKEN_BEDROCK</code>, OAuth <code>claude setup-token</code>, x402 <code>PAYMENT-SIGNATURE</code></td><td><span class="chip c-off">OFFICIAL</span></td></tr>
+<tr><td><code>sdk-py</code></td><td>Anthropic, Bedrock, Vertex, x402</td><td><code>anthropic</code>, <code>anthropic[bedrock]</code>, <code>boto3</code> Converse, <code>AnthropicVertex</code>, <code>cdp-sdk</code>/<code>x402[evm]</code></td><td><span class="chip c-off">OFFICIAL</span></td></tr>
+<tr><td><code>sdk-js</code></td><td>Anthropic, Bedrock, Mantle, Vertex, OpenAI, x402</td><td><code>@anthropic-ai/sdk</code>, <code>@anthropic-ai/bedrock-sdk</code> (+<code>AnthropicBedrockMantle</code>), <code>@anthropic-ai/vertex-sdk</code>, <code>openai</code>, <code>@x402/fetch</code></td><td><span class="chip c-off">OFFICIAL</span></td></tr>
+<tr><td><code>sdk-php</code></td><td>Anthropic</td><td>Anthropic PHP SDK; no official OpenAI PHP SDK (compat layer docs say so)</td><td><span class="chip c-off">OFFICIAL</span></td></tr>
+<tr><td><code>sdk-web</code></td><td>Browser clients</td><td>OpenAI SDK compat layer; direct browser Messages calls with <code>anthropic-dangerous-direct-browser-access: true</code>; x402 wallet signing. Never ship a real key to the browser</td><td><span class="chip c-off">OFFICIAL</span> <span class="chip c-pat">GUARDED</span></td></tr>
+<tr><td><code>mcp</code></td><td>Agent tool layer</td><td>http/sse/stdio/ws/sdk transports; <code>headersHelper</code>; <code>.mcp.json</code>; <code>mcp_servers</code> parameter</td><td><span class="chip c-off">OFFICIAL</span></td></tr>
+<tr><td><code>gRpc</code></td><td>Google Cloud stack</td><td>Vertex endpoints ride gRPC transports in Google SDKs; the Claude API itself is REST-only</td><td><span class="chip c-off">OFFICIAL</span></td></tr>
+<tr><td><code>Hono</code></td><td>Self-hosted relay</td><td>Key-injecting proxy in front of <code>/v1/messages</code>; additive, no Express migration</td><td><span class="chip c-pat">PATTERN</span></td></tr>
+<tr><td><code>ssh2</code></td><td>Private gateway reach</td><td>SSH tunnel to a self-hosted gateway; doctor probes the local forwarded port</td><td><span class="chip c-pat">PATTERN</span></td></tr>
+<tr><td><code>ed25519</code></td><td>Self-hosted auth</td><td>EdDSA/PS-signed JWTs for relay auth; needs key custody decisions</td><td><span class="chip c-pat">PLANNED</span></td></tr>
+<tr><td><code>x-402</code></td><td>Keyless per-request access</td><td>402 handshake, EIP-3009 USDC on Base, <code>@x402/fetch</code>, CDP facilitator; community LLM gateways resell Claude models</td><td><span class="chip c-off">OFFICIAL</span> <span class="chip c-com">COMMUNITY</span></td></tr>
+<tr><td><code>oidc</code></td><td>Vercel deployments, CI federation</td><td>Vercel OIDC via an <code>authToken</code> callback (header <code>anthropic-beta: oauth-2025-04-20</code>); GitHub Actions OIDC → AWS STS</td><td><span class="chip c-off">OFFICIAL</span></td></tr>
+<tr><td><code>json-profile</code></td><td>Cline, Kilo, Roo</td><td>Cline provider profiles, Kilo <code>kilo.json</code> zod schemas, Roo <code>ProviderSettingsManager</code>; keys in keychains, export warns plaintext</td><td><span class="chip c-off">OFFICIAL</span></td></tr>
+<tr><td><code>gateway-auth</code></td><td>Vercel AI Gateway, Cloudflare AI Gateway</td><td>Split credentials: provider key (<code>x-api-key</code>) + gateway token (<code>cf-aig-authorization</code>, <code>AI_GATEWAY_API_KEY</code>); Universal <code>/ai/run</code> and <code>/ai/v1/messages</code> routes</td><td><span class="chip c-off">OFFICIAL</span></td></tr>
+<tr><td><code>byok</code></td><td>Cloudflare Unified Billing, aggregators</td><td>BYOK via the Secrets Store; error 2044 when required credentials are missing; Unified Billing settles centrally</td><td><span class="chip c-off">OFFICIAL</span></td></tr>
+<tr><td><code>subscription</code></td><td>GitHub Copilot, Cline Claude Code provider</td><td>Copilot OAuth token (<code>gho_</code>/<code>ghu_</code>) + editor headers, approved-app 403; Cline rides the Claude CLI path</td><td><span class="chip c-off">OFFICIAL</span></td></tr>
+<tr><td><code>rate-limit-config</code></td><td>Kilo, Roo, Cloudflare</td><td>Kilo <code>rateLimitSeconds</code>/<code>rateLimitAfter</code>/<code>consecutiveMistakeLimit</code>; Roo per-profile seconds; Cloudflare sliding/fixed-window rules — see Security</td><td><span class="chip c-off">OFFICIAL</span></td></tr>
+<tr><td><code>skills</code></td><td>claude-code · claude-ai (subset)</td><td>SKILL.md open standard; commands merged into skills (<code>disable-model-invocation: true</code> = user-only); bundled <code>/doctor /code-review /batch /debug /loop /claude-api /run /verify</code>; <code>disableBundledSkills</code>; claude.ai/Cowork loads a different component set</td><td><span class="chip c-off">OFFICIAL</span></td></tr>
+<tr><td><code>hooks</code></td><td>claude-code</td><td>30+ events (SessionStart…SessionEnd); types command/HTTP/prompt/MCP-tool/subagent; matcher + <code>if</code> (<code>Bash(rm *)</code>, <code>PowerShell(Remove-Item *)</code>); deny via <code>hookSpecificOutput.permissionDecision</code>; plugin JS hooks = mods; <code>PermissionDenied</code> supports <code>retry: true</code></td><td><span class="chip c-off">OFFICIAL</span></td></tr>
+<tr><td><code>plugins</code></td><td>claude-code · claude-ai (subset)</td><td><code>.claude-plugin/plugin.json</code> + <code>marketplace.json</code>; tiers official/community/third-party; scopes user/project/local; <code>--plugin-dir</code> dev loading; cloud sessions load no local plugins</td><td><span class="chip c-off">OFFICIAL</span></td></tr>
+<tr><td><code>managed-agents</code></td><td>claude-code · claude-ai</td><td>Anthropic-hosted harness; <code>ant</code> CLI; REST API; cloud or self-hosted sandbox; onboard via <code>/claude-api managed-agents-onboard</code></td><td><span class="chip c-off">OFFICIAL</span></td></tr>
+<tr><td><code>subscription-oauth</code></td><td>claude-code · claude-ai</td><td><code>/login</code> OAuth; <code>CLAUDE_CODE_OAUTH_TOKEN</code>; precedence below gateway creds and API keys; Agent SDK ToS: third parties may NOT resell claude.ai login/rate limits — API-key auth only</td><td><span class="chip c-off">OFFICIAL</span> <span class="chip c-pat">ToS-LOCKED</span></td></tr>
+<tr><td><code>settings-json</code></td><td>claude-code</td><td>4 settings files + <code>~/.claude.json</code>; <code>env</code> block beats shell exports; managed <code>allowedProviders:["customEndpoint"]</code> (v2.1.285+) locks a machine to one gateway; <code>apiKeyHelper</code> 5-min cache (<code>CLAUDE_CODE_API_KEY_HELPER_TTL_MS</code>)</td><td><span class="chip c-off">OFFICIAL</span></td></tr>
+<tr><td><code>session-key</code></td><td>claude-web (unofficial)</td><td><code>sk-ant-sid01-…</code> sessionKey + Cloudflare jar (<code>cf_clearance</code>+<code>__cf_bm</code>+<code>_cfuvid</code>, bound to egress IP + User-Agent); claude2api-family proxies expose OpenAI/Anthropic shapes; account-ban risk</td><td><span class="chip c-com">COMMUNITY</span> <span class="chip c-skip">ToS-RISK</span></td></tr>
+</tbody></table></div>
+
+<h2 id="docsmap">Official docs map — ground truth per page (captured 2026-12-22)</h2>
+<p>Every fact below was read straight from <code>code.claude.com/docs/en/*.md</code> in this research window, starting from <code>mcp.md</code> as instructed. Version pins are quoted where the docs state them.</p>
+<div class="tblwrap"><table>
+<thead><tr><th>Doc page</th><th>Ground truth relevant to access</th><th>Runnable command</th></tr></thead>
+<tbody>
+<tr><td><code>mcp.md</code></td><td>Transports: <code>http</code> (streamable-http, recommended), <code>sse</code> (deprecated; auto-fallback http→sse needs v2.1.265+), <code>stdio</code>, <code>ws</code> (add-json only, JSON messages), <code>sdk</code> (SDK hosts only; failures reported in <code>system/init</code> <code>mcp_server_errors</code> under <code>--output-format stream-json</code>). An entry with <code>url</code> but no <code>type</code> is an error, not a guess. <code>--env K=V</code> repeats; <code>--</code> separator required; <code>CLAUDE_PROJECT_DIR</code> in server env with <code>${CLAUDE_PROJECT_DIR:-.}</code> default; stdio shutdown SIGINT→SIGTERM 100 ms→SIGKILL 400 ms (Windows tree-kill after 300 ms pre-v2.1.296).</td><td><code>claude mcp add --transport http name https://host/mcp --header "Authorization: Bearer $TOKEN"</code></td></tr>
+<tr><td><code>agent-sdk.md</code></td><td>Agent SDK (Py/TS) wraps the CLI binary; Client SDK = direct API with a beta tool runner; Managed Agents = Anthropic-hosted harness (<code>ant</code> CLI, REST, cloud or self-hosted sandbox). Other languages: <code>claude -p --output-format json</code>. ToS clause: third parties may NOT offer claude.ai login/rate limits — API-key auth only.</td><td><code>pip install claude-agent-sdk</code> · <code>npm i @anthropic-ai/claude-agent-sdk</code></td></tr>
+<tr><td><code>skills.md</code></td><td>SKILL.md is an open standard; commands merged into skills (<code>disable-model-invocation: true</code> = user-only). Bundled: <code>/doctor /code-review /batch /debug /loop /claude-api /run /verify /run-skill-generator</code>; <code>disableBundledSkills</code> setting. <code>/claude-api</code> subcommands ship from v2.1.221 (prompt-audit) to v2.1.335 (harness-audit); <code>/doctor prompt-audit</code> from v2.1.283; verify/simplify pre-commit from v2.1.286.</td><td><code>claude /claude-api prompt-audit</code></td></tr>
+<tr><td><code>plugins.md</code></td><td><code>.claude-plugin/plugin.json</code> + <code>marketplace.json</code>; components: skills, agents, hooks (JS mods), MCP servers; marketplaces <code>claude-plugins-official</code>, <code>claude-code-plugins</code>, <code>claude_community</code>, third-party; scopes user/project/local; load order settings → <code>~/.claude/plugins/</code> → session; <code>--plugin-dir</code> dev loading; cloud sessions load no local plugins; claude.ai/Cowork supports a different component set.</td><td><code>claude /plugin install mcp-server-dev@claude-plugins-official</code></td></tr>
+<tr><td><code>hooks.md</code></td><td>30+ events (SessionStart, Setup, UserPromptSubmit, PreToolUse, PermissionRequest, PermissionDenied, PostToolUse, Stop, PreCompact, SessionEnd, …); hook types command (stdin JSON) / HTTP (POST body) / prompt (LLM) / MCP tool / subagent; plugin JS function hooks = mods; matcher + <code>if</code> (<code>Bash(rm *)</code>, <code>PowerShell(Remove-Item *)</code>); deny via <code>hookSpecificOutput.permissionDecision</code>; <code>PermissionDenied</code> supports <code>retry: true</code>.</td><td><code>powershell.exe -NoProfile -ExecutionPolicy Bypass -File ${CLAUDE_PROJECT_DIR}/.claude/hooks/block-rm.ps1</code></td></tr>
+<tr><td><code>model-config.md</code></td><td>Aliases <code>default best fable sonnet opus haiku sonnet[1m] opus[1m] opusplan</code>. Priority: <code>/model</code> &gt; <code>--model</code> &gt; <code>ANTHROPIC_MODEL</code> &gt; settings <code>model</code> &gt; <code>ANTHROPIC_DEFAULT_MODEL</code>. Pin with <code>ANTHROPIC_DEFAULT_OPUS_MODEL</code>/<code>_FABLE_MODEL</code>. Version gates: Fable 5.2 v2.1.321+, Fable 5.1 v2.1.257+, Opus/Sonnet 5.6 v2.1.354+. Sonnet 4.6 removed from Pro/Max/Ultra list 2026-12-17. Safety-classifier auto-fallback can swap the model under load.</td><td><code>claude --model claude-fable-5-2</code></td></tr>
+<tr><td><code>settings.md</code></td><td>Four files: <code>~/.claude/settings.json</code>, <code>.claude/settings.json</code> (shared), <code>.claude/settings.local.json</code> (personal; allow rules skip trust), managed policy (wins). Plus <code>~/.claude.json</code>. <code>CLAUDE_CONFIG_DIR</code> relocates. The <code>env</code> block beats shell exports. Worktree sessions use the main checkout root (pre-v2.1.211 behavior differed).</td><td><code>claude config set -g model claude-sonnet-5-5</code></td></tr>
+<tr><td>LLM-gateway + env-var reference</td><td>Credential precedence when several are set: cloud creds (<code>CLAUDE_CODE_USE_BEDROCK/VERTEX/FOUNDRY</code>) &gt; <code>ANTHROPIC_AUTH_TOKEN</code> &gt; <code>ANTHROPIC_API_KEY</code> &gt; <code>apiKeyHelper</code> output &gt; <code>CLAUDE_CODE_OAUTH_TOKEN</code> &gt; <code>/login</code> subscription. Gateways must forward <code>anthropic-beta</code> + <code>anthropic-version</code> untouched and relay SSE event-by-event. <code>CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY</code> fills <code>/model</code> from the gateway's <code>/v1/models</code>; <code>CLAUDE_CODE_SUBAGENT_MODEL</code> pins subagents; managed <code>allowedProviders:["customEndpoint"]</code> (v2.1.285+) locks machines to one gateway.</td><td><code>export ANTHROPIC_BASE_URL=https://gw.example.com</code></td></tr>
+</tbody></table></div>
+<div class="codebox"><span class="lang">bash — mcp wiring, runnable</span><button class="copy" type="button">Copy</button><pre><code># remote server with header auth, then a local stdio server
+claude mcp add --transport http fleet-relay https://gw.example.com/mcp \
+  --header "Authorization: Bearer $FLEET_RELAY_TOKEN"
+claude mcp add --env API_KEY=$KEY --transport stdio fs \
+  -- npx -y @modelcontextprotocol/server-filesystem .
+
+# verify + introspect (stream-json surfaces mcp_server_errors for sdk-type servers)
+claude mcp list
+claude --output-format stream-json -p "hi"</code></pre></div>
+
+<h2 id="surfaces">claude-ai | claude-code | claude-web — full coverage grid</h2>
+<div class="panel note"><p style="margin:0"><strong>Surface definitions.</strong> <strong>claude-ai</strong> = the claude.ai consumer app (web/desktop): OAuth session only, no user API keys, models via the plan picker. <strong>claude-code</strong> = Claude Code CLI + Agent SDK + Client SDK: the full official surface. <strong>claude-web</strong> = claude.ai's internal web backend (<code>edge-api</code>) reached unofficially with a sessionKey + Cloudflare cookie jar — ToS-risk lane, monitored not recommended.</p></div>
+<div class="toolbar"><input type="text" id="surfFilter" placeholder="Filter surfaces (e.g. x402, skills, sdk)" aria-label="Filter surfaces"></div>
+<div class="tblwrap"><table id="surfTbl">
+<thead><tr><th>Item</th><th>claude-ai (claude.ai app)</th><th>claude-code (CLI · Agent SDK)</th><th>claude-web (unofficial lane)</th></tr></thead>
+<tbody>
+<tr><td><code>Models</code> Opus/Sonnet/Haiku/Fable 5.x</td><td>Plan picker, subscription-gated; Sonnet 4.6 removed from Pro/Max/Ultra 2026-12-17 <span class="chip c-off">OFFICIAL</span></td><td>Aliases + priority <code>/model</code> &gt; <code>--model</code> &gt; <code>ANTHROPIC_MODEL</code> &gt; settings &gt; <code>ANTHROPIC_DEFAULT_MODEL</code>; version gates v2.1.257–v2.1.354 <span class="chip c-off">OFFICIAL</span></td><td>Model list from <code>/edge-api/bootstrap/{org}/app_start</code>; proxies map to their own IDs <span class="chip c-com">COMMUNITY</span></td></tr>
+<tr><td><code>Agents</code> subagents &amp; fleet</td><td>—</td><td>Subagents, <code>CLAUDE_CODE_SUBAGENT_MODEL</code>, CCR <code>&lt;CCR-SUBAGENT-MODEL&gt;</code> <span class="chip c-off">OFFICIAL</span></td><td>No agent API; claude_web2api emulates tool loops client-side <span class="chip c-pat">PATTERN</span></td></tr>
+<tr><td><code>Managed Agents</code></td><td>—</td><td><code>ant</code> CLI + REST; cloud or self-hosted sandbox; onboard <code>/claude-api managed-agents-onboard</code> <span class="chip c-off">OFFICIAL</span></td><td>—</td></tr>
+<tr><td><code>anthropic-compatible</code></td><td>— (closed app)</td><td>Native Messages; gateways must pass <code>anthropic-beta</code>/<code>anthropic-version</code> untouched <span class="chip c-off">OFFICIAL</span></td><td>Proxies expose <code>/v1/messages</code> (aurora Claude2api; x402prompt) <span class="chip c-com">COMMUNITY</span></td></tr>
+<tr><td><code>openai-compatible</code></td><td>—</td><td>Anthropic <code>/v1/</code> layer, OpenRouter, LiteLLM/Bifrost, Ollama, DeepSeek <span class="chip c-off">OFFICIAL</span></td><td>claude2api <code>/v1/chat/completions</code> + <code>/v1/responses</code> <span class="chip c-com">COMMUNITY</span></td></tr>
+<tr><td><code>x-api-key</code></td><td>—</td><td>Direct, Bedrock API-key path, Mantle, CPOA, x402prompt <span class="chip c-off">OFFICIAL</span></td><td>Proxies mint their own <code>sk-</code> keys <span class="chip c-com">COMMUNITY</span></td></tr>
+<tr><td><code>Semantic specials</code></td><td>Connectors &amp; tool payloads inside chat <span class="chip c-off">OFFICIAL</span></td><td>Messages <code>mcp_servers</code> param, <code>GET /v1/models/{id}</code> auth probe, <code>headersHelper</code> <span class="chip c-off">OFFICIAL</span></td><td>Chat-only surfaces (styles, artifacts, project docs) <span class="chip c-pat">PATTERN</span></td></tr>
+<tr><td><code>iam</code></td><td>—</td><td><code>bedrock:InvokeModel*</code> + <code>ListInferenceProfiles</code>, GCP IAM/ADC, Foundry RBAC <span class="chip c-off">OFFICIAL</span></td><td>—</td></tr>
+<tr><td><code>jwt</code></td><td>—</td><td>GCP SA RS256 self-signed, Entra ID, AWS STS OIDC <span class="chip c-off">OFFICIAL</span></td><td>Gateway admin JWT (zlexdev), Router402 session JWT <span class="chip c-com">COMMUNITY</span></td></tr>
+<tr><td><code>rest</code></td><td>—</td><td>curl probes incl. <code>--aws-sigv4</code> <span class="chip c-off">OFFICIAL</span></td><td>Reverse-engineered HTTP/2 SSE <span class="chip c-com">COMMUNITY</span></td></tr>
+<tr><td><code>json</code></td><td>—</td><td><code>.mcp.json</code>, <code>settings.json</code> <code>env</code>, Cline/Kilo/Roo profiles <span class="chip c-off">OFFICIAL</span></td><td>Proxy <code>config.yaml</code>/<code>accounts.json</code> pools <span class="chip c-com">COMMUNITY</span></td></tr>
+<tr><td><code>yaml</code></td><td>—</td><td>Client configs to gateways: LiteLLM, Continue, Hermes, Codex <code>config.toml</code> <span class="chip c-com">COMMUNITY</span></td><td>—</td></tr>
+<tr><td><code>other auth-tokens</code></td><td>OAuth session cookie only</td><td><code>ANTHROPIC_AUTH_TOKEN</code>, <code>AWS_BEARER_TOKEN_BEDROCK</code>, <code>sk-ant-oat01</code> setup-token <span class="chip c-off">OFFICIAL</span></td><td><code>sk-ant-sid01</code> sessionKey <span class="chip c-skip">ToS-RISK</span></td></tr>
+<tr><td><code>sdk-py</code></td><td>—</td><td><code>anthropic</code>, <code>anthropic[bedrock]</code>, <code>AnthropicVertex</code>, <code>claude-agent-sdk</code>, <code>cdp-sdk</code> <span class="chip c-off">OFFICIAL</span></td><td><code>pip install claude-webapi</code> <span class="chip c-com">COMMUNITY</span></td></tr>
+<tr><td><code>sdk-js</code></td><td>—</td><td><code>@anthropic-ai/sdk</code>, bedrock/vertex SDKs, Agent SDK TS, <code>@x402/fetch</code> <span class="chip c-off">OFFICIAL</span></td><td>— (Go/Py proxies)</td></tr>
+<tr><td><code>sdk-php</code></td><td>—</td><td>Anthropic PHP SDK <span class="chip c-off">OFFICIAL</span></td><td>Laravel mirror (guzzle HTTP/2 SSE) <span class="chip c-com">COMMUNITY</span></td></tr>
+<tr><td><code>sdk-web</code></td><td>The app itself</td><td>Browser Messages with <code>anthropic-dangerous-direct-browser-access</code> <span class="chip c-off">OFFICIAL</span> <span class="chip c-pat">GUARDED</span></td><td>—</td></tr>
+<tr><td><code>mcp</code></td><td>Remote connectors (settings → integrations) <span class="chip c-off">OFFICIAL</span></td><td>http/sse/stdio/ws/sdk transports + <code>mcp add-json</code> <span class="chip c-off">OFFICIAL</span></td><td>—</td></tr>
+<tr><td><code>gRpc</code></td><td>—</td><td>Vertex <code>rawPredict</code> rides the gRPC SDK stack <span class="chip c-off">OFFICIAL</span></td><td>—</td></tr>
+<tr><td><code>Hono</code></td><td>—</td><td>Key-injecting relay in front of <code>/v1/messages</code> <span class="chip c-pat">PATTERN</span></td><td>—</td></tr>
+<tr><td><code>ssh2</code></td><td>—</td><td>Tunnel to a private gateway; probe the forwarded port <span class="chip c-pat">PATTERN</span></td><td>—</td></tr>
+<tr><td><code>ed25519</code></td><td>—</td><td>EdDSA relay JWTs, SSH keys <span class="chip c-pat">PLANNED</span></td><td>—</td></tr>
+<tr><td><code>x-402</code></td><td>—</td><td><code>ANTHROPIC_BASE_URL</code> swap to x402 gateways; <code>@x402/fetch</code> <span class="chip c-com">COMMUNITY</span></td><td>—</td></tr>
+<tr><td><code>skills</code></td><td>Cowork subset <span class="chip c-off">OFFICIAL</span></td><td>SKILL.md, bundled skills, <code>disable-model-invocation</code> <span class="chip c-off">OFFICIAL</span></td><td>—</td></tr>
+<tr><td><code>hooks</code></td><td>—</td><td>30+ events, mods, HTTP/prompt/MCP types <span class="chip c-off">OFFICIAL</span></td><td>—</td></tr>
+<tr><td><code>plugins</code></td><td>Different component set <span class="chip c-off">OFFICIAL</span></td><td>Marketplaces + scopes + mods <span class="chip c-off">OFFICIAL</span></td><td>—</td></tr>
+<tr><td><code>vercel</code></td><td>—</td><td><code>createAnthropic</code> + AI Gateway <code>AI_GATEWAY_API_KEY</code>, OIDC <code>authToken</code> callback <span class="chip c-off">OFFICIAL</span></td><td>—</td></tr>
+<tr><td><code>ai-sdk</code></td><td>—</td><td><code>@ai-sdk/anthropic</code>, <code>normalizeBaseURL</code>, <code>thinking:{type:"adaptive"}</code> <span class="chip c-off">OFFICIAL</span></td><td>MAG example wires <code>@ai-sdk/openai-compatible</code> to prepaid/x402 <span class="chip c-com">COMMUNITY</span></td></tr>
+<tr><td><code>cloudflare</code></td><td>—</td><td>AI Gateway BYOK split creds, <code>cf-aig-authorization</code> <span class="chip c-off">OFFICIAL</span></td><td>CF bot defense (<code>cf_clearance</code> bound to IP+UA) is the obstacle itself <span class="chip c-skip">ToS-RISK</span></td></tr>
+<tr><td><code>github</code></td><td>—</td><td>Copilot endpoint (Models retired 2026-07-30; 200-"OK" trap) <span class="chip c-off">OFFICIAL</span></td><td>—</td></tr>
+<tr><td><code>cline</code></td><td>—</td><td>Provider profiles + <code>@cline/llms</code> ProviderConfig <span class="chip c-off">OFFICIAL</span></td><td>—</td></tr>
+<tr><td><code>kilo</code></td><td>—</td><td><code>kilo.json</code> zod profiles, npm provider packages <span class="chip c-off">OFFICIAL</span></td><td>—</td></tr>
+<tr><td><code>roo</code></td><td>—</td><td>ProviderSettingsManager + keychain + allow-list <span class="chip c-off">OFFICIAL</span></td><td>—</td></tr>
+<tr><td><code>subscription</code></td><td>The native login <span class="chip c-off">OFFICIAL</span></td><td><code>/login</code>, <code>CLAUDE_CODE_OAUTH_TOKEN</code>; first-party use only — reselling is a ToS violation <span class="chip c-pat">ToS-LOCKED</span></td><td>Shared account pools <span class="chip c-skip">ToS-RISK</span></td></tr>
+</tbody></table></div>
+
+<h2 id="community">Community &amp; vendor intel — sweep 2026-12-22</h2>
+<div class="panel note"><p style="margin:0"><strong>Scope.</strong> GitHub ecosystem, Reddit/Hacker News sentiment, and vendor teams (Anthropic, AWS, GCP, Microsoft, GitHub, NVIDIA). Conflicts are recorded, not resolved silently. Subscription→API relays and unofficial claude.ai proxies violate ToS; they are documented for detection and risk assessment, never recommended for the fleet.</p></div>
+<div class="tblwrap"><table id="commTbl">
+<thead><tr><th>Source</th><th>What it does</th><th>Surfaces</th><th>Status · risk</th></tr></thead>
+<tbody>
+<tr><td><strong>musistudio/claude-code-router</strong> ~38.6k★ · v3.1.6 (2026-11-21) · MIT</td><td>LLM gateway for Claude Code: API <code>127.0.0.1:3456</code>, UI <code>:3458</code>; Agent Config profiles (Claude Code/Design, Codex, Grok CLI, Kimi CLI, Kilo Code, OpenCode, Pi, ZCode, WorkBuddy); routing keys <code>default/background/think/longContext/webSearch/image</code>; CCR client keys; credential pools with rpm/tpm limits; per-tier Fable/Opus/Sonnet/Haiku overrides; <code>&lt;CCR-SUBAGENT-MODEL&gt;</code> tag; script rules; retry on 408/409/429/5xx honoring <code>Retry-After</code>, backoff cap 30 s; v3 stores <code>config.sqlite</code> (legacy <code>config.json</code> read once)</td><td>claude-code + any OpenAI/Anthropic client</td><td>ACTIVE · conflict flagged: cn.x-cmd claims EOL 2026-01-06 + Claude Code 2.x incompat — contradicted by live v3.1.6; unverified</td></tr>
+<tr><td><strong>farion1231/cc-switch</strong> ~53k★</td><td>Provider/config switcher GUI for Claude Code and Codex</td><td>claude-code</td><td>ACTIVE</td></tr>
+<tr><td><strong>oh-my-claudecode</strong> ~36k★</td><td>Claude Code enhancement suite (hooks, statusline, agents)</td><td>claude-code</td><td>ACTIVE</td></tr>
+<tr><td><strong>router-for-me/CLIProxyAPI</strong> (Go)</td><td>Relays Claude/Codex/Gemini CLI subscriptions behind one unified API</td><td>claude-code → other harnesses</td><td>ACTIVE · <span class="chip c-skip">ToS-RISK</span></td></tr>
+<tr><td><strong>rynfar/meridian</strong></td><td>Claude subscription pricing through OpenCode</td><td>claude-code → opencode</td><td>ACTIVE · <span class="chip c-skip">ToS-RISK</span></td></tr>
+<tr><td><strong>starbaser/ccproxy</strong> 182★</td><td>LiteLLM-based; exposes a Claude MAX subscription as an API endpoint</td><td>claude-code → API</td><td><span class="chip c-skip">ToS-RISK</span></td></tr>
+<tr><td><strong>LiteLLM</strong> ~45k★</td><td>Universal LLM proxy; documented Claude Code path (<code>ANTHROPIC_BASE_URL</code> → <code>:4000</code>)</td><td>claude-code · claude-web clients</td><td>ACTIVE · HN: OpenAI-laundered Anthropic calls "performed noticeably worse"; a major security incident cited</td></tr>
+<tr><td><strong>Bifrost</strong></td><td>High-fidelity LLM router (HN pick over LiteLLM for Anthropic fidelity)</td><td>claude-code</td><td>ACTIVE</td></tr>
+<tr><td><strong>ccusage</strong> ~13k★ · <strong>RouteLLM</strong> ~4.5k★ · <strong>semantic-router</strong> ~3.2k★</td><td>Usage analytics from local JSONL; research model routers</td><td>claude-code</td><td>ACTIVE</td></tr>
+<tr><td><strong>Ollama</strong> (vendor)</td><td>Local Anthropic-compatible endpoint: <code>ANTHROPIC_BASE_URL=http://localhost:11434</code>, <code>ANTHROPIC_AUTH_TOKEN=ollama</code>, <code>ANTHROPIC_API_KEY=""</code>, <code>OLLAMA_CONTEXT_LENGTH=65536</code>; needs a tool-capable model</td><td>claude-code → local models</td><td>VENDOR · OFFICIAL-shape</td></tr>
+<tr><td><strong>DeepSeek</strong> (vendor)</td><td>Native Anthropic endpoint <code>https://api.deepseek.com/anthropic</code>; mapping claude-opus*→deepseek-v4-pro, claude-sonnet*/haiku*→deepseek-flash; deepseek-chat/reasoner retired 2026-07-24 → v4-flash/v4-pro</td><td>claude-code → alternative models</td><td>VENDOR</td></tr>
+<tr><td><strong>Unofficial claude.ai web proxies</strong> (claude2api family ×7)</td><td>yushangxiao/claude2api 647★ (<code>SESSIONS=sk-ant-sid01,…</code>, config.yaml, mirror API, HF Spaces); aurora-develop/Claude2api (Go; <code>/v1/chat/completions</code> + <code>/v1/messages</code> + <code>/v1/responses</code> + <code>/v1/models</code>; Bearer sessionKey or <code>X-Claude-Cookie</code>; <code>CLAUDE_ACCOUNTS_FILE</code> pools; ghcr image); smartlizi/claude_web2api (dual format, DrissionPage <code>cf_clearance</code> refresh, KeyPool states active/expired/banned/unverified/restricted/rate_limited); zlexdev/claude-webapi (gateway :8081, Fernet cookie encryption, full jar + UA binding); cyber-wojtek/Claude-API (PyPI <code>claude-webapi</code>); refatbd/laravel-claude-mirror (PHP, Chrome TLS sidecar, SaaS hooks); claude-ai-re-client (CDP credential extraction)</td><td>claude-web</td><td><span class="chip c-skip">ToS-RISK</span> · Cloudflare-bound: <code>cf_clearance</code> is tied to (egress IP, User-Agent); sessionKey alone gets 403 <code>cf-mitigated: challenge</code></td></tr>
+<tr><td><strong>x402 gateways</strong> ×5 (see x402 table below)</td><td>Pay-per-request Claude in USDC, no key required</td><td>claude-code · API clients</td><td><span class="chip c-com">COMMUNITY</span> · protocol official (Coinbase CDP facilitator)</td></tr>
+<tr><td><strong>Vendor teams</strong></td><td>AWS (Bedrock on-demand/cross-region, Mantle, CPOA, ccwb multi-account); GCP (Agent Platform/Vertex, gRPC); Microsoft (Foundry, Entra ID); GitHub (Copilot endpoint after Models retirement); NVIDIA (NIM is OpenAI-compatible for open models — no Claude hosting)</td><td>all</td><td><span class="chip c-off">OFFICIAL</span></td></tr>
+</tbody></table></div>
+<h3>HN / Reddit verdicts (2026)</h3>
+<div class="panel klist"><ul>
+<li><strong>"Don't pay Claude API rates" (HN, 982 pts, 2026-12):</strong> subscriptions are the subsidized lane — heavy users report $200 of API spend in 2–3 days vs a $200/mo Max plan; Pareto picks drift to DeepSeek/GLM via OpenRouter.</li>
+<li><strong>"Reallocating $100/mo Claude Code spend to Zed and OpenRouter" (349 pts, 2026-04):</strong> harness freedom + multi-model as the value; LiteLLM-laundered Anthropic calls criticized for fidelity — OpenRouter or Bifrost preferred.</li>
+<li><strong>Own-proxy observability thread (2026-10):</strong> run your own proxy for budgets/logs; OpenRouter fee is 5.5% (the 15% claim is outdated) and buys Bedrock failover for Claude uptime; LiteLLM had a major security incident.</li>
+<li><strong>Subscription relays (Meridian, CLIProxyAPI, ccproxy):</strong> explicitly against the Agent SDK ToS; Anthropic is described on HN as "famous for ban-hammering" — detection lane only.</li>
+<li><strong>Vertex/Bedrock verdict:</strong> identical token pricing to the direct API (HN thread) — no markup; choose for cloud billing, data residency, or quota tiering, not for savings.</li>
+</ul></div>
+<h3>x402 gateways selling Claude per request (verified against live docs 2026-12-22)</h3>
+<div class="tblwrap"><table>
+<thead><tr><th>Gateway</th><th>Wire</th><th>Payment</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><strong>Model Access Gateway</strong> (modelaccessgateway.com)</td><td>OpenAI-compat <code>/v1/chat/completions</code>; short routes <code>/llm/&lt;model&gt;</code>; 141 models incl. <code>anthropic/claude-sonnet-5.5</code>, <code>anthropic/claude-opus-4.8</code></td><td>x402 v2 <code>exact</code>, USDC on Base; prepaid <code>sk-mag-</code> keys</td><td>Charge returned in <code>x-credit-charged-usdc</code>; automatic refund on model failure; config snippets for OpenCode/Continue/LiteLLM/Codex</td></tr>
+<tr><td><strong>x402prompt</strong></td><td>OpenAI <code>/v1/chat/completions</code> AND Anthropic-native <code>/v1/messages</code>; 43 models: <code>claude-opus-4-7</code>, <code>claude-sonnet-4-6</code>, <code>claude-haiku-4-5</code>, …</td><td>PAYG: 402 → EIP-3009 sign → retry with <code>PAYMENT-SIGNATURE</code> → 200 + <code>PAYMENT-RESPONSE</code>; prepaid <code>sk-x402-</code></td><td>Accepts Bearer or <code>x-api-key</code>; Claude Code via <code>ANTHROPIC_BASE_URL</code> + <code>ANTHROPIC_AUTH_TOKEN</code> — run <code>claude /logout</code> first, cached OAuth creds override env; 240 s cap</td></tr>
+<tr><td><strong>Router402</strong></td><td>OpenRouter-compatible; Claude + Gemini</td><td>Settles the previous request via Flashblocks (~0.2 s); Pimlico smart accounts + session keys</td><td>JWT auth; <code>@router402/sdk</code>; VS Code extension; funds stay in the user's smart account</td></tr>
+<tr><td><strong>Ambient JumpGate</strong></td><td><code>/paid/chat/v2</code> + <code>/quote</code>; SSE passthrough; <code>x402-input-tokens</code>/<code>x402-model-tier</code> pricing headers</td><td>x402 v2 <code>exact</code>; USDC on Solana AND Base (both rails signed)</td><td>Pinned <code>@x402/core 0.2.1</code> client stack; local spend cap via <code>registerPolicy</code></td></tr>
+<tr><td><strong>Ekai Gateway</strong></td><td>Auto-x402 when a model has no configured key; Anthropic <code>claude-*</code> via <code>/messages</code>, OpenRouter <code>&lt;provider&gt;/&lt;model&gt;</code> via <code>/chat/completions</code></td><td>Hosted Rasta endpoint; wallet key in <code>PRIVATE_KEY</code></td><td>Hybrid/BYOK modes — configured keys bypass payment</td></tr>
+<tr><td><strong>LibertAI</strong></td><td>x402 v2 reference implementation (<code>upto</code>/Permit2 for chat, <code>exact</code>/EIP-3009 for images/audio); OpenAI + Anthropic SDK shapes</td><td>USDC on Base via Coinbase CDP facilitator; <code>@libertai/x402</code></td><td>Decentralized Aleph Cloud compute, TEE options — <strong>open-weight models only (Qwen, Gemma, DeepSeek, Hermes), not Claude</strong>; correction to the earlier draft of this page</td></tr>
+</tbody></table></div>
+
+<h2 id="transports">MCP &amp; transports quick sheet</h2>
+<div class="tblwrap"><table>
+<thead><tr><th>Transport</th><th>Auth</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><code>http</code> (streamable-http)</td><td><code>Authorization</code> header; <code>headersHelper</code> for rotating tokens</td><td>Recommended default</td></tr>
+<tr><td><code>sse</code></td><td>same as http</td><td>Deprecated</td></tr>
+<tr><td><code>stdio</code></td><td>process env via <code>claude mcp add --env K=V …</code>; <code>CLAUDE_PROJECT_DIR</code> available</td><td>Local servers</td></tr>
+<tr><td><code>ws</code></td><td>header auth; JSON messages only</td><td>Legacy</td></tr>
+<tr><td><code>sdk</code></td><td>in-process</td><td>Registerable only by SDK hosts</td></tr>
+<tr><td>Messages <code>mcp_servers</code></td><td>per-request URL + auth headers</td><td>Semantic-special lane; no local process</td></tr>
+</tbody></table></div>
+
+<h2 id="security">Security hardening — rate limits, bans, budgets</h2>
+<div class="panel note"><p style="margin:0"><strong>Goal.</strong> A fleet that shares model credentials must never trip provider rate limits, never earn a key ban through malformed or flooded calls, and never overrun its budget. Every control below rides the doctor contract: the limiter runs before each probe, the budget counter writes into the report, and a 429 and a 401 stay distinct verdict classes.</p></div>
+<div class="tblwrap"><table>
+<thead><tr><th>Risk</th><th>Trigger pattern</th><th>Fleet control</th></tr></thead>
+<tbody>
+<tr><td><code>429 rate_limit_error</code> — RPM burst</td><td>Parallel agents fan out on one key; a loop retries instantly</td><td>Per-agent RPM caps (Kilo <code>rateLimitSeconds</code>, Roo per-profile seconds, Cloudflare rate-limit rules); exponential backoff with jitter; honor <code>Retry-After</code> when present — the Vercel gateway's 429 omits it, so the fleet supplies its own delay; Batch API moves bulk jobs to a separate queue</td></tr>
+<tr><td>Key ban / suspension</td><td>Repeated malformed calls, parallel agents sharing one key, unapproved OAuth app (Copilot 403)</td><td>Validate request shape in wire tests before any live send; stop on 401 — no blind retry (Kilo's <code>consecutiveMistakeLimit</code> bounds mistake loops); one key per agent role, least-privilege scopes (fine-grained PAT <code>models:read</code>, <code>copilot-requests: write</code>)</td></tr>
+<tr><td>Budget overrun</td><td>Unbounded agent loops, retried large generations</td><td>Cloudflare Spend and Model Access Policies (identity-based hourly–monthly budgets with alerts); per-agent token budgets counted in the doctor report; caching cuts volume — Anthropic prompt caching, Cloudflare <code>cf-aig-cache-ttl</code>, Batch API at half price</td></tr>
+<tr><td>Key leak</td><td>Plaintext exports, browser pages, logs</td><td>Keychains by default (Roo SecretStorage; Settings Export warns plaintext); never ship a real key to the browser; Cloudflare Secrets Store BYOK; allow-lists (<code>allowedProviders</code>, <code>organizationAllowList</code>); no keys in report JSON</td></tr>
+<tr><td>Silent retirement</td><td>GitHub Models answered 200 "OK" for a dead API</td><td>The doctor probes with a real SDK call, never a status check; model IDs validated against the live catalog (Roo pattern) with auto-migration for renamed IDs</td></tr>
+<tr><td>Credential expiry</td><td>Bedrock API key ≤ 12 h; Copilot token chains</td><td>Rotation-aware probes: SKIP names the stale env var; the Copilot chain checks in order (<code>COPILOT_GITHUB_TOKEN</code> → <code>GH_TOKEN</code> → keychain → <code>hosts.json</code> → <code>gh auth token</code> → <code>GITHUB_TOKEN</code>)</td></tr>
+</tbody></table></div>
+<div class="panel"><p style="margin:0"><strong>Doctor security gates (to implement with D7):</strong> a token-bucket limiter per agent-role key in front of the probe; a spend counter per report with a hard cap that flips remaining probes to SKIP; backoff with jitter only for 429/529, never for 400/401/403; every retry logged, none silent; the report lands in <code>docs/agent-fleets/reports/</code> with the verdict, the missing env var, and the budget line.</p></div>
+
+<h2 id="debug">Debug — doctor, error classes, verdict contract</h2>
+<div class="panel note">
+<p style="margin:0"><strong>Definition.</strong> Debug = the process by which an agent's pinned model access is realized. Concretely: resolve platform → resolve model ID → resolve credential chain → send the 8-token probe → classify the verdict → write the report. Never fake a PASS. Missing credentials produce SKIP plus the missing env-var name. No silent retries.</p>
+</div>
+<div class="tblwrap"><table>
+<thead><tr><th>Verdict</th><th>Meaning</th><th>Trigger</th></tr></thead>
+<tbody>
+<tr><td class="verdict v-pass">PASS</td><td>Access realized</td><td>HTTP 200, a <code>type:"text"</code> content block, <code>usage.input_tokens + output_tokens</code> &gt; 0</td></tr>
+<tr><td class="verdict v-skip">SKIP</td><td>Not testable here</td><td>Credential env var absent (doctor names it); CPOA without workspace key; live mode off</td></tr>
+<tr><td class="verdict v-fail">FAIL</td><td>Access broken</td><td>Named error class below, with the failing platform and model</td></tr>
+</tbody></table></div>
+<div class="tblwrap"><table>
+<thead><tr><th>Error class</th><th>Platform symptoms</th><th>Fix lane</th></tr></thead>
+<tbody>
+<tr><td><code>400 invalid_request_error</code></td><td><code>temperature</code> on 5.x; compat-layer <code>json_object</code>; Mantle prefixed ID; Bedrock base ID without inference prefix</td><td>Fix request shape / model ID</td></tr>
+<tr><td><code>401 authentication_error</code></td><td>Bad or missing key; OpenRouter 401 "not an OpenRouter key" (OPENAI_API_KEY fallback trap)</td><td>Rotate key; validate the right env var</td></tr>
+<tr><td><code>403 permission_denied</code></td><td>Missing IAM actions; Foundry role absent</td><td>Grant <code>bedrock:InvokeModel</code> / <code>ListInferenceProfiles</code>; assign <code>Foundry User</code></td></tr>
+<tr><td><code>404 model_not_found</code></td><td>Wrong slug; OpenRouter <code>count_tokens</code> absent</td><td>Recheck matrix; estimate tokens locally</td></tr>
+<tr><td><code>429 rate_limit_error</code></td><td>Quota or RPM</td><td>Back off; rotate keys; Batch API for bulk</td></tr>
+<tr><td><code>500 / 529 overloaded</code></td><td>Upstream or Anthropic overload</td><td>Retry later; no silent retry in doctor</td></tr>
+<tr><td><code>402 payment_required</code></td><td>x402 gateways (expected, not a failure)</td><td>Sign payment; retry with <code>PAYMENT-SIGNATURE</code></td></tr>
+</tbody></table></div>
+<div class="panel"><p style="margin:0"><strong>Doctor design (to implement):</strong> <code>server/lib/models/accessMatrix.ts</code> as the single source of truth (platform × model × auth variants); <code>scripts/modelsDoctor.ts</code> run via tsx; wire tests with stubbed fetch cover header and signature shape (SigV4 vectors, Vertex RS256 JWT, Foundry Bearer, Mantle, CPOA workspace header, OpenRouter Bearer); live runs only behind <code>--live</code>; reports land in <code>docs/agent-fleets/reports/</code>. Security gates from the <a href="#security">Security</a> section ride the same runner: limiter, budget counter, backoff policy.</p></div>
+
+<h2 id="probe">Live probe panel (optional, in-memory only)</h2>
+<div class="panel probe">
+<p>The key stays in this tab's memory; the page stores nothing. The call goes straight to <code>api.anthropic.com/v1/messages</code> with the browser-access header. Turn on <code>--live</code> equivalent by running it deliberately.</p>
+<div class="toolbar">
+  <input type="password" id="probeKey" placeholder="ANTHROPIC_API_KEY (paste, never saved)" autocomplete="off">
+  <select id="probeModel" aria-label="Model">
+    <option value="claude-opus-5-5">claude-opus-5-5</option>
+    <option value="claude-sonnet-5-5">claude-sonnet-5-5</option>
+    <option value="claude-haiku-5-5">claude-haiku-5-5</option>
+    <option value="claude-fable-5-1">claude-fable-5-1</option>
+  </select>
+  <button class="btn" id="probeRun" type="button">Run probe</button>
+  <button class="btn ghost" id="probeClear" type="button">Clear</button>
+</div>
+<div id="probeOut">Ready.</div>
+</div>
+
+<h2 id="sources">Sources (research window 2026-12)</h2>
+<div class="tblwrap"><table>
+<thead><tr><th>Source</th><th>Type</th><th>Verified claims in this page</th></tr></thead>
+<tbody>
+<tr><td>code.claude.com/docs (mcp, skills, plugins, agent-sdk, third-party-integrations, llm-gateway, model-config, llms.txt)</td><td>OFFICIAL</td><td>Transports, <code>headersHelper</code>, SDK/host split, gateway env vars, <code>allowedProviders</code>, alias tables, priority order</td></tr>
+<tr><td>code.claude.com Bedrock + AWS inference docs (platform.claude.com, docs.aws.amazon.com)</td><td>OFFICIAL</td><td>SigV4, Bedrock API key, Mantle, inference-profile prefixes, IAM actions, <code>awsAuthRefresh</code></td></tr>
+<tr><td>code.claude.com google-vertex-ai.md</td><td>OFFICIAL</td><td>ADC, WIF X.509, <code>gcpAuthRefresh</code>, region overrides, <code>rawPredict</code> shape</td></tr>
+<tr><td>code.claude.com microsoft-foundry.md + learn.microsoft.com</td><td>OFFICIAL</td><td>3 credential methods, precedence, deployment IDs, roles</td></tr>
+<tr><td>platform.claude.com env-vars + OpenAI-SDK-compat pages</td><td>OFFICIAL</td><td>CPOA trio (<code>ANTHROPIC_AWS_API_KEY/WORKSPACE_ID/BASE_URL</code>), compat-layer limits, browser-access header</td></tr>
+<tr><td>docs.cdp.coinbase.com x402 (how-it-works, pay-with-x402, quickstart)</td><td>OFFICIAL</td><td>402 handshake, headers, schemes, CDP client</td></tr>
+<tr><td>openrouter.ai/docs (compatibility, Create-a-message)</td><td>OFFICIAL</td><td>Two surfaces, Bearer auth, slug format, Responses statelessness</td></tr>
+<tr><td>GH: anthropics/claude-agent-sdk-python#224; aws-solutions-library (OIDC federation, ccwb); headroom commit; Korean community blog</td><td>COMMUNITY</td><td>IAM hang fix, <code>ANTHROPIC_BEDROCK_REGION_PREFIX=global</code> pitfall, proxy re-sign, multi-account tooling</td></tr>
+<tr><td>lupin SPEC-PROVIDERS, clacky client, restura provider-routes</td><td>COMMUNITY</td><td>Relay quirks (<code>[DONE]</code> sentinel, no <code>count_tokens</code>), x-api-key acceptance on OpenRouter, SigV4 signer patterns</td></tr>
+<tr><td>LibertAI (corrected: open-weight only), SingIt, OpenCheap x402 LLM gateways; superseded by the 2026-12-22 sweep row below</td><td>COMMUNITY</td><td><code>upto</code>/<code>exact</code> schemes; the Claude-selling set verified today is Model Access Gateway, x402prompt, Router402, JumpGate, Ekai — see the x402 table in Community</td></tr>
+<tr><td>vercel.com/docs/ai-sdk + /ai-gateway (anthropic provider, gateway guides)</td><td>OFFICIAL</td><td><code>createAnthropic</code> apiKey/authToken split, <code>normalizeBaseURL</code>, gateway model strings, OIDC <code>authToken</code> callback, 429 without <code>Retry-After</code>, <code>maxRetries</code></td></tr>
+<tr><td>developers.cloudflare.com/ai-gateway (providers, caching, rate limiting, spend policies)</td><td>OFFICIAL</td><td>Endpoint shape, <code>cf-aig-authorization</code>, provider-key rules, BYOK/2044, Claude Code env wiring, caching + rate limiting + Spend/Model Access Policies</td></tr>
+<tr><td>github.blog + docs.github.com (Copilot changes, Copilot CLI, Models retirement)</td><td>OFFICIAL</td><td>Retirement date and 200-"OK" behavior, Copilot endpoint, OAuth token chain, editor headers, deprecation dates, migration lanes</td></tr>
+<tr><td>cline docs + @cline/llms; kilo.dev docs (kilo.json schema); Roo Code docs + source (ProviderSettingsManager)</td><td>OFFICIAL / COMMUNITY</td><td>Provider profiles, plan/act model IDs, SDK ProviderConfig, guardrails (<code>rateLimitSeconds</code>, <code>consecutiveMistakeLimit</code>), npm custom providers, tiers, allow-list validation</td></tr>
+<tr><td>code.claude.com/docs mcp.md · agent-sdk.md · skills.md · plugins.md · hooks.md · settings.md · model-config.md · llms.txt (captured 2026-12-22, starting from mcp.md per task order)</td><td>OFFICIAL</td><td>Transport rules + version pins (v2.1.265/296), SDK/CLI/Client/Managed split + ToS clause, SKILL.md standard + bundled skills, plugin.json/marketplace tiers + load order, 30+ hook events + mods, settings precedence + <code>allowedProviders</code> v2.1.285+, alias/priority table + model version gates (v2.1.221–v2.1.354)</td></tr>
+<tr><td>Anthropic LLM-gateway + env-var reference; theaiengineering.com Claude Code proxy guide (2026-11)</td><td>OFFICIAL / SECONDARY</td><td>Credential precedence chain (cloud &gt; Bearer &gt; x-api-key &gt; apiKeyHelper &gt; OAuth &gt; login), header passthrough contract, <code>CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY</code>, <code>apiKeyHelper</code> TTL</td></tr>
+<tr><td>GH: musistudio/claude-code-router; farion1231/cc-switch; oh-my-claudecode; router-for-me/CLIProxyAPI; rynfar/meridian; LiteLLM; Bifrost; ccusage; RouteLLM; semantic-router; starbaser/ccproxy</td><td>COMMUNITY</td><td>Gateway :3456/:3458, routing keys, CCR client keys + credential pools, <code>&lt;CCR-SUBAGENT-MODEL&gt;</code>, retry/backoff policy; CCR EOL conflict flagged, not resolved; subscription relays marked ToS-risk</td></tr>
+<tr><td>GH: yushangxiao/claude2api; aurora-develop/Claude2api; smartlizi/claude_web2api; zlexdev/claude-webapi; cyber-wojtek/Claude-API (PyPI); refatbd/laravel-claude-mirror; Adithyan-Defender/claude-ai-re-client</td><td>COMMUNITY · ToS-RISK</td><td>sessionKey <code>sk-ant-sid01</code> + CF jar (<code>cf_clearance</code>/<code>__cf_bm</code>/<code>_cfuvid</code>, bound to IP+UA), <code>/edge-api/bootstrap/{org}/app_start</code> model discovery, KeyPool states, Fernet cookie encryption, HTTP/2 SSE mirrors</td></tr>
+<tr><td>docs.libertai.io · modelaccessgateway.com/docs · x402prompt.com/docs · docs.router402.xyz · ambient.xyz x402 · docs.ekailabs.xyz</td><td>COMMUNITY (vendor docs)</td><td>x402 v2 flows (402 → EIP-3009/Permit2 → <code>PAYMENT-SIGNATURE</code> → settle), <code>upto</code>/<code>exact</code> schemes, Base+Solana rails, Anthropic-native <code>/v1/messages</code> + <code>x-api-key</code> on x402prompt, prepaid <code>sk-x402-</code>/<code>sk-mag-</code> keys; LibertAI corrected to open-weight-only</td></tr>
+<tr><td>HN: 50971112 (982 pts) · 47700972 (349 pts) · 50145507 · 47380489 · 49355109/49541179; r/ClaudeAI sentiment</td><td>COMMUNITY</td><td>Subscription-vs-API economics, LiteLLM fidelity reports + security incident, OpenRouter 5.5% fee + Bedrock failover, Meridian/CLIProxyAPI ToS warnings, Vertex/Bedrock pricing parity</td></tr>
+<tr><td>Ollama docs (<code>ollama launch claude</code>) + DeepSeek docs (native <code>/anthropic</code> endpoint)</td><td>VENDOR</td><td>Local Anthropic-compat env vars, <code>OLLAMA_CONTEXT_LENGTH</code>, tool-capable model requirement; DeepSeek model mapping + 2026-07-24 retirements</td></tr>
+</tbody></table></div>
+
+<h2 id="doublecheck">Double-check — coverage claims</h2>
+<div class="panel klist">
+<ul>
+<li>Models: 4 pinned agents × their 15-platform ID sets appear in the platform table; OpenRouter and Vercel gateway slugs re-verified at run time by the doctor.</li>
+<li>Endpoints: direct <code>/v1/messages</code>, <code>/v1/models/{id}</code>, Bedrock <code>invoke</code>/<code>converse</code>/<code>/anthropic/v1/messages</code>, Mantle <code>/anthropic/v1/messages</code>, Vertex <code>rawPredict</code>, Foundry <code>/anthropic/v1/messages</code>, CPOA <code>/v1/messages</code>, OpenRouter <code>/messages</code> + <code>/chat/completions</code>, x402 gateways — all present in cheat sheets.</li>
+<li>Variations: all 20 original items stay as rows; 6 access-layer rows (oidc, json-profile, gateway-auth, byok, subscription, rate-limit-config) plus 7 docs-grounded rows (skills, hooks, plugins, managed-agents, subscription-oauth, settings-json, session-key) extend the grid to 33; none dropped; PLANNED items say what is missing (key custody, live runs).</li>
+<li>Surfaces: every required list item (models, agents, types, variations, options, anthropic/openai/x-api-key compat, semantic specials, iam, jwt, rest, json, yaml, other tokens, sdk-py/js/php/web, mcp, gRpc, Hono, ssh2, ed25519, x-402, skills, hooks, plugins, vercel, ai-sdk, cloudflare, github, cline, kilo, roo) is mapped to claude-ai | claude-code | claude-web in the coverage grid; claude-ai is the consumer app (OAuth session, no keys), claude-web is the unofficial sessionKey lane flagged ToS-risk.</li>
+<li>Docs: every version-gated claim carries its pin (v2.1.221–v2.1.354); mcp "url without type = error" and SDK-host-only <code>type:"sdk"</code> recorded; credential precedence chain quoted from the gateway reference.</li>
+<li>Community: conflicts recorded, not silently resolved (CCR EOL claim vs live v3.1.6; LiteLLM fidelity complaints vs 45k★ adoption); unofficial claude.ai proxies documented as ToS/account-risk with the Cloudflare binding lesson; x402 rows verified against live gateway docs and the LibertAI correction is stated explicitly.</li>
+<li>Verdict integrity: SKIP names the exact missing env var; FAIL names the error class; PASS requires the content block and usage counters — mirroring <code>server/lib/providers/connectionTest.ts</code>.</li>
+<li>Known gaps recorded, not hidden: CPOA stays SKIP-unverified without a workspace key; Bedrock API-key TTL (≤ 12 h) forces rotation in CI; x402 settlement depends on the facilitator; IDE-agent layers (Copilot, Cline, Kilo, Roo) stay SKIP-unverified until a profile is exported; Vercel and Cloudflare gateways need account-scoped tokens.</li>
+<li>Security: every risk row in the security table maps to a native platform control plus a doctor gate; no control lives only in prose; the GitHub Models retirement stands as the monitoring lesson.</li>
+</ul>
+</div>
+
+<footer>
+<p class="stamp">Claude-clone docs · access matrix for the Anthropic group · designed in the created-by-opus style · research-verified 2026-12 · docs-grounded + community-swept 2026-12-22</p>
+<p>Extends <code>.claude/agents/anthropic-{opus-55,sonnet-55,haiku-55,fable-51}.md</code>. Probe spec mirrors <code>server/lib/providers/connectionTest.ts</code>.</p>
+</footer>
+</main>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var doc = document, root = doc.documentElement;
+
+  // Theme
+  var savedTheme = null;
+  try { savedTheme = localStorage.getItem("ccam-theme"); } catch (e) {}
+  if (savedTheme) root.setAttribute("data-theme", savedTheme);
+  doc.getElementById("themeBtn").addEventListener("click", function () {
+    var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("ccam-theme", next); } catch (e) {}
+  });
+
+  // Copy buttons
+  Array.prototype.forEach.call(doc.querySelectorAll(".codebox .copy"), function (btn) {
+    btn.addEventListener("click", function () {
+      var box = btn.closest(".codebox");
+      var pre = box ? box.querySelector("pre") : null;
+      if (!pre) return;
+      var text = pre.innerText;
+      var done = function () { btn.textContent = "Copied"; setTimeout(function () { btn.textContent = "Copy"; }, 1200); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, done);
+      } else {
+        var ta = doc.createElement("textarea");
+        ta.value = text; doc.body.appendChild(ta); ta.select();
+        try { doc.execCommand("copy"); } catch (e) {}
+        doc.body.removeChild(ta); done();
+      }
+    });
+  });
+
+  // Onboarding checklist with persistence
+  var ITEMS = [
+    "Pick platform + model ID from the 15-platform table",
+    "Export the credential env vars from the platform cheat sheet",
+    "Run wire tests: node_modules\\.bin\\vitest.cmd tests/endpointMatrix.test.ts",
+    "Run doctor (wire mode): tsx scripts/modelsDoctor.ts",
+    "Run doctor --live only for platforms with real credentials",
+    "Save the JSON report to docs/agent-fleets/reports/",
+    "Spawn the agent with the pinned model; never switch models at runtime",
+    "Cross-check the claude-ai | claude-code | claude-web grid before wiring a new surface"
+  ];
+  var list = doc.getElementById("checklist");
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem("ccam-checklist") || "{}"); } catch (e) { state = {}; }
+  function saveState() { try { localStorage.setItem("ccam-checklist", JSON.stringify(state)); } catch (e) {} }
+  ITEMS.forEach(function (label, i) {
+    var id = "ck" + i;
+    var row = doc.createElement("label");
+    row.style.cssText = "display:flex;gap:.6rem;align-items:flex-start;margin:.35rem 0;cursor:pointer";
+    var box = doc.createElement("input");
+    box.type = "checkbox"; box.checked = !!state[id];
+    box.addEventListener("change", function () { state[id] = box.checked; saveState(); });
+    var span = doc.createElement("span"); span.textContent = (i + 1) + ". " + label;
+    row.appendChild(box); row.appendChild(span); list.appendChild(row);
+  });
+
+  // Table filters (variations + surfaces)
+  [["varFilter", "#varTbl"], ["surfFilter", "#surfTbl"]].forEach(function (pair) {
+    var filter = doc.getElementById(pair[0]);
+    var tbl = doc.querySelector(pair[1]);
+    if (!filter || !tbl) return;
+    var rows = Array.prototype.slice.call(tbl.querySelectorAll("tbody tr"));
+    filter.addEventListener("input", function () {
+      var q = filter.value.toLowerCase().trim();
+      rows.forEach(function (r) {
+        r.style.display = (!q || r.textContent.toLowerCase().indexOf(q) !== -1) ? "" : "none";
+      });
+    });
+  });
+
+  // TOC active state
+  var links = Array.prototype.slice.call(doc.querySelectorAll("nav.toc a"));
+  var targets = links.map(function (a) { return doc.getElementById(a.getAttribute("href").slice(1)); });
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          links.forEach(function (a) {
+            a.classList.toggle("on", a.getAttribute("href") === "#" + en.target.id);
+          });
+        }
+      });
+    }, { rootMargin: "-20% 0px -70% 0px" });
+    targets.forEach(function (t) { if (t) io.observe(t); });
+  }
+
+  // Live probe
+  var out = doc.getElementById("probeOut");
+  function setVerdict(cls, text) {
+    out.innerHTML = "";
+    var b = doc.createElement("span");
+    b.className = "verdict " + cls;
+    b.textContent = text;
+    out.appendChild(b);
+  }
+  doc.getElementById("probeRun").addEventListener("click", function () {
+    var key = doc.getElementById("probeKey").value.trim();
+    var model = doc.getElementById("probeModel").value;
+    if (!key) { setVerdict("v-skip", "SKIP — no ANTHROPIC_API_KEY pasted; nothing was sent."); return; }
+    setVerdict("", "Probing " + model + " …");
+    fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-api-key": key,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true"
+      },
+      body: JSON.stringify({ model: model, max_tokens: 8,
+        messages: [{ role: "user", content: "Reply with exactly OK." }] })
+    }).then(function (res) {
+      return res.json().then(function (body) { return { status: res.status, body: body }; },
+        function () { return { status: res.status, body: null }; });
+    }).then(function (r) {
+      var s = r.status, b = r.body || {};
+      var errType = b.error && b.error.type ? b.error.type : "";
+      var hasText = b.content && b.content.some && b.content.some(function (c) { return c.type === "text"; });
+      var used = b.usage ? (b.usage.input_tokens + b.usage.output_tokens) : 0;
+      if (s === 200 && hasText && used > 0) {
+        setVerdict("v-pass", "PASS — HTTP 200, text block present, usage " + used + " tokens.");
+      } else if (s === 401) {
+        setVerdict("v-fail", "FAIL — 401 authentication_error. Rotate the key.");
+      } else if (s === 429) {
+        setVerdict("v-fail", "FAIL — 429 rate_limit_error. Back off or rotate.");
+      } else if (s === 400) {
+        setVerdict("v-fail", "FAIL — 400 invalid_request_error" + (errType ? " (" + errType + ")" : "") + ". Check request shape.");
+      } else if (s === 404) {
+        setVerdict("v-fail", "FAIL — 404 model_not_found. Recheck the platform matrix.");
+      } else if (s === 529 || s === 500) {
+        setVerdict("v-fail", "FAIL — " + s + " overloaded. Retry later; no silent retry.");
+      } else {
+        setVerdict("v-fail", "FAIL — HTTP " + s + (errType ? " " + errType : "") + ". " + JSON.stringify(b).slice(0, 300));
+      }
+    }).catch(function (e) {
+      setVerdict("v-skip", "SKIP — network/CORS block (" + e.name + "). Use the CLI doctor for live runs.");
+    });
+  });
+  doc.getElementById("probeClear").addEventListener("click", function () {
+    doc.getElementById("probeKey").value = "";
+    out.textContent = "Ready.";
+  });
+})();
+</script>
+</body>
+</html>
