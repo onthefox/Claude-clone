@@ -7,3 +7,8 @@ dist
 coverage
 
 image-search/
+
+# Claude Code session-local state
+.claude/settings.local.json
+open_dependencies.json
+session_context.md
