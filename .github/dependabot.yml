@@ -1,0 +1,22 @@
+# Dependabot keeps dependencies and CI actions up to date.
+# Config must live on the default branch to take effect.
+version: 2
+updates:
+  # Root pnpm/npm workspace (single-package workspace; ecosystem "npm" reads pnpm-lock.yaml)
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 10
+    labels:
+      - "dependencies"
+
+  # GitHub Actions workflows (.github/workflows)
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "ci"
